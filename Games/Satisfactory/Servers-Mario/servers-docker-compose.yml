@@ -4,7 +4,7 @@ services:
   satisfactory-mario-01:
     container_name: 'satisfactory-mario-01'
     hostname: 'satisfactory-mario-01'
-    image: 'wolveix/satisfactory-server:latest'
+    image: 'robtme/satisfactory-server:latest'
     labels:
     - "description=Mario 1.0 Rocky Desert"
     - "date=2024-12"
@@ -31,7 +31,7 @@ services:
   satisfactory-mario-02:
     container_name: 'satisfactory-mario-02'
     hostname: 'satisfactory-mario-02'
-    image: 'wolveix/satisfactory-server:latest'
+    image: 'robtme/satisfactory-server:latest'
     labels:
     - "description=Mario 1.0 - Northern Forest"
     - "date=2025-10"
@@ -58,7 +58,7 @@ services:
   satisfactory-mario-03:
     container_name: 'satisfactory-mario-03'
     hostname: 'satisfactory-mario-03'
-    image: 'wolveix/satisfactory-server:latest'
+    image: 'robtme/satisfactory-server:latest'
     labels:
     - "description=Mario 1.1"
     - "date=??"
@@ -82,7 +82,33 @@ services:
           memory: 8G
         reservations:
           memory: 4G
-
+  satisfactory-mario-05:
+    container_name: 'satisfactory-mario-05'
+    hostname: 'satisfactory-mario-05'
+    image: 'robtme/satisfactory-server:latest'
+    labels:
+    - "description=SatisfactoryPlus 1.2"
+    - "date=2026-10"
+    ports:
+      - '7905:7905/tcp'
+      - '7905:7905/udp'
+      - '8905:8905/tcp'
+    volumes:
+      - satisfactory-mario-05:/config
+    environment:
+      - MAXPLAYERS=4
+      - PGID=1000
+      - PUID=1000
+      - STEAMBETA=false
+      - SERVERGAMEPORT=7905
+      - SERVERMESSAGINGPORT=8905
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 4G
 volumes:
   satisfactory-mario-01:
     name: satisfactory-mario-01
@@ -90,3 +116,5 @@ volumes:
     name: satisfactory-mario-02
   satisfactory-mario-03:
     name: satisfactory-mario-03
+  satisfactory-mario-05:
+    name: satisfactory-mario-05
