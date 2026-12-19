@@ -52,8 +52,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 - `main` : branche de référence. Le 2026-12-19, `feature/infra-traefik-ddns` (branche de test qui servait au
   déploiement) y a été fusionnée en fast-forward ; `satisfactory-poc` y était déjà incluse.
-- **Non vérifié** : quelle branche chaque stack Portainer suit (`main` ou `feature/infra-traefik-ddns`). Tant que ce
-  n'est pas vérifié, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
+- **Constaté le 2026-12-19** : à la fusion de la PR #2 dans `main`, les 4 stacks Satisfactory (dossiers 32, 37, 39, 41)
+  ont été **redéployées automatiquement** : elles suivent donc `main` avec GitOps actif (à désactiver pour les jeux).
+  subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 n'ont pas bougé : branche ou GitOps à
+  vérifier dans Portainer. arch-qbittorrent (`/data/compose/87`, sans sous-dossier) vient de l'éditeur web, pas de Git.
+  **Toute fusion dans `main` peut redéployer des stacks** : fusionner hors des heures de jeu. Tant que l'inventaire
+  n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
@@ -89,6 +93,14 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   disparaît avec tdnf 3.6.7. Sans snapshot, tdnf propose des versions plus récentes que celles prévues par la
   révision (ex. systemd 262.2 au lieu de 257.13) : lire la transaction avant de répondre `y`.
 - Le code retour 141 de `tdnf check-update | head` est sans gravité (SIGPIPE).
+- **`systemd-resolved` désactivé après la mise à jour** (constaté le 2026-12-19 sur diaspola) : `/etc/resolv.conf` est
+  un lien vers `../run/systemd/resolve/stub-resolv.conf`, qui pointait dans le vide. Symptômes : les conteneurs sur un
+  réseau de stack (DNS interne `127.0.0.11`) obtiennent `SERVFAIL` / « Temporary failure in name resolution »
+  (Steam « Connecting anonymously… Retrying », porkbun-ddns en boucle) ; le réseau `bridge` par défaut marche encore
+  (repli Docker sur 8.8.8.8), ce qui masque le problème. Les conteneurs déjà démarrés ne le voient qu'au redémarrage.
+  Correctif : `systemctl enable --now systemd-resolved`. Vérifier après chaque mise à jour et redémarrage :
+  `systemctl is-active systemd-resolved` et
+  `docker run --rm --network <stack>_default busybox nslookup steamcdn-a.akamaihd.net`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
@@ -121,10 +133,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 ## Problèmes ouverts (non résolus)
 
-- **`porkbun-ddns` est en boucle de redémarrage** (`Restarting (1)`), alors qu'il tournait au premier audit. Lire
-  `docker logs porkbun-ddns --tail 30` avant de redéployer. **Piste** : le commit `800ecee` a retiré `APIKEY` et
-  `SECRETAPIKEY` du compose ; une variable de stack Portainer n'arrive dans le conteneur que si le compose la
-  référence (`${APIKEY}`). Corrigé sur `chore/centralisation-homelab`, à confirmer par les logs.
+- **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
+  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte ; stack à recréer avec la nouvelle image
+  (décision de l'utilisateur), `APIKEY` / `SECRETAPIKEY` en variables Portainer.
 - **`minecraft-ben-01-minecraft-Ben-01-1`** s'est arrêté avec le code 255 il y a ~2 mois : lire les logs avant de le
   redéployer. Deux volumes existent (`minecraft-Ben-01` utilisé par la stack, `minecraft-ben-01` ancien) : comparer.
 - **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,

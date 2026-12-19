@@ -322,17 +322,17 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 
 | Stack | Fichier dans `main` | Déployée depuis Git ? | Bascule |
 |---|---|---|---|
-| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | oui (supposé) | G3 |
-| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui (supposé) | G3 (voir `satisfactory-1.2`) |
-| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui (supposé) | G3 |
-| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui (supposé) | G3 |
+| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
+| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
+| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
+| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
 | minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | oui (supposé) | G3 après lecture des logs |
 | subnautica-phil | `Games/Subnautica-Nitrox/Servers-Phil/server01-docker-compose.yml` | oui (supposé) | G3 |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui (supposé) | G3 |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui (supposé) | G3 (en premier) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui (`/data/compose/60`) | G3 **après** la copie vers `pihole_etc` (§4) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
-| arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | à vérifier (`/data/compose/87`) | nouveau fichier : recréer (§4) |
+| arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | non (éditeur web, `/data/compose/87`) | nouveau fichier : recréer (§4) |
 | unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
 | zomboid | `Games/ProjectZomboid/Server-01/docker-compose.yml` | non | G4 |
 | mineos | `Games/Minecraft/MineOS/docker-compose.yml` | non | G4 |
