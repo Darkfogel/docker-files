@@ -57,7 +57,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
-- Valider tout compose avant de pousser : `docker compose -f <fichier> config > /dev/null` (Docker n'est pas
+- Valider tout compose avant de pousser : `scripts/validate-compose.sh` sur diaspola (le plugin `docker compose`
+  n'est pas installé sur Photon OS : le script utilise l'image `docker:cli`). Docker n'est pas
   installé sur le poste Windows de l'utilisateur : le faire sur diaspola ou dans un conteneur).
 
 ## Ce qui est fait
@@ -96,7 +97,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, zomboid, mineos,
    pihole, satisfactory-1.2). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
-   Puis valider avec `docker compose config` sur diaspola et fusionner dans `main` (§11 G1-G2).
+   Puis valider avec `scripts/validate-compose.sh` sur diaspola et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
@@ -161,7 +162,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 - Pas de `tdnf update -y` à l'aveugle ; pas de redémarrage sans snapshot ESXi et sans avoir vérifié `/boot/photon.cfg`.
 - Ne pas mettre à jour Mongo 3.6 ni UniFi pendant la migration (même version, même image).
 - Ne pas déplacer/renommer un compose déployé, ni supprimer une branche suivie par Portainer, sans repointer la stack.
-- Les compose n'ont **pas** été validés avec `docker compose config` : le faire avant tout déploiement.
+- Les compose n'ont **pas** été validés (`scripts/validate-compose.sh`) : le faire avant tout déploiement.
 
 ## Arborescence
 

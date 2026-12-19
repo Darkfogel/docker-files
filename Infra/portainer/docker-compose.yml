@@ -1,5 +1,7 @@
 # NE PAS déployer ce fichier depuis Portainer lui-même.
-# Sur l'hôte :  docker compose -f docker-compose.yml up -d     (vérifier d'abord `docker compose version`)
+# Sur l'hôte :  docker compose -f docker-compose.yml up -d
+# Le plugin Compose n'est PAS installé sur Photon OS (vérifié le 2026-12-19) : l'installer d'abord
+#   (paquet tdnf ou binaire dans /usr/local/lib/docker/cli-plugins/), ou garder le `docker run` actuel.
 # Migration depuis le `docker run` actuel : arrêter et supprimer le conteneur `portainer`, SANS toucher au volume.
 services:
   portainer:

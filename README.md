@@ -70,7 +70,7 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
 - **Archives** : `_archive/` = stacks retirées, gardées pour référence.
 - **Git** : `main` = ce qui est déployé. Travail sur une branche, merge par pull request, tag `deploy-AAAA-MM-JJ`
   après chaque vague validée.
-- Valider avant de pousser : `docker compose -f <fichier> config -q`.
+- Valider avant de pousser : `scripts/validate-compose.sh` (sur diaspola ; utilise l'image `docker:cli`).
 
 ## Déployer une stack (Portainer → Stacks → Add stack → Repository)
 

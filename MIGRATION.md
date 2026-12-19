@@ -54,7 +54,8 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
    # pogrom
    ls -la /data/compose/11/backup
    ```
-8. Avant de déployer un compose, vérifier qu'il se lit : `docker compose -f <fichier> config > /dev/null`.
+8. Avant de déployer, vérifier que les compose se lisent : `/opt/docker-files/scripts/validate-compose.sh`
+   (le plugin `docker compose` n'est pas installé sur Photon OS : le script passe par l'image `docker:cli`).
 
 ## 3. Phase 1 — Stacks sans migration de données (diaspola)
 
@@ -282,13 +283,12 @@ git push origin pre-migration-2026-12
 **G2. Préparer `main`.** Fusionner la branche de préparation dans `main` par pull request, après avoir validé chaque
 compose sur diaspola :
 ```bash
-git clone <dépôt> /opt/docker-files && cd /opt/docker-files
-for f in $(git ls-files '*docker-compose*.yml' | grep -v _archive); do
-  docker compose -f "$f" config -q 2>&1 | sed "s|^|$f : |"   # les variables manquantes sont signalées
-done
+git clone -b <branche> https://github.com/Darkfogel/docker-files.git /opt/docker-files   # tdnf install git si absent
+/opt/docker-files/scripts/validate-compose.sh
 ```
-Les erreurs « variable manquante » sont attendues pour les secrets (saisis dans Portainer) ; toute autre erreur est
-à corriger avant le merge.
+Le script tourne dans l'image `docker:cli` (le plugin Compose n'est pas installé sur Photon OS) et fournit des
+valeurs factices aux variables obligatoires : toute ligne « ERREUR » est à corriger avant le merge. Il ne vérifie pas
+l'existence des volumes `external`.
 
 **G3. Basculer une stack Git sur place** (une à la fois, dans l'ordre du §3, serveurs de jeu hors des heures de jeu) :
 1. Prérequis de la stack remplis (volumes `external` existants, variables saisies : voir « Cas particuliers » du §3).
