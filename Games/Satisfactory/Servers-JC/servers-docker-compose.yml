@@ -32,3 +32,4 @@ services:
 volumes:
   satisfactory-loverboy-01:
     name: satisfactory-loverboy-01
+    external: true

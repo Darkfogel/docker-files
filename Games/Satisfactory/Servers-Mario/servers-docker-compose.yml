@@ -112,9 +112,13 @@ services:
 volumes:
   satisfactory-mario-01:
     name: satisfactory-mario-01
+    external: true
   satisfactory-mario-02:
     name: satisfactory-mario-02
+    external: true
   satisfactory-mario-03:
     name: satisfactory-mario-03
+    external: true
   satisfactory-mario-05:
     name: satisfactory-mario-05
+    external: true

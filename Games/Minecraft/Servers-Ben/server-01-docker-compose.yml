@@ -15,3 +15,4 @@ services:
 volumes:
   minecraft-Ben-01:
     name: minecraft-Ben-01
+    external: true

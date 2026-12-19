@@ -17,5 +17,7 @@ services:
 volumes:
   subnautica-phil-gamefiles-01:
     name: subnautica-phil-gamefiles-01
+    external: true
   subnautica-phil-config-01:
     name: subnautica-phil-config-01
+    external: true

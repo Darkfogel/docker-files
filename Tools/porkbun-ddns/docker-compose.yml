@@ -3,6 +3,9 @@ services:
     image: "mietzen/porkbun-ddns:latest"
     container_name: porkbun-ddns
     environment:
+      # Secrets : valeurs saisies dans Portainer (variables de stack), voir .env.example
+      APIKEY: ${APIKEY:?APIKEY manquante}
+      SECRETAPIKEY: ${SECRETAPIKEY:?SECRETAPIKEY manquante}
       DOMAIN: "zetegenia.ca" # Your Porkbun domain
       SUBDOMAINS: "home" # Subdomains comma spreaded
       # PUBLIC_IPS: "1.2.3.4,2001:043e::1" # Set if you got static IP's

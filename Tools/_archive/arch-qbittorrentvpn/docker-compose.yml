@@ -1,0 +1,47 @@
+# ARCHIVE : remplacé par qBittorrent + Gluetun (voir CLAUDE.md). Ne pas déployer.
+# Volumes orphelins associés : archqbittorrent-vpn* (ne pas supprimer avant validation).
+services:
+  app:
+    container_name: arch-qbittorrentvpn
+    image: 'binhex/arch-qbittorrentvpn:latest'
+    restart: unless-stopped
+    ports:
+      # These ports are in format <host-port>:<container-port>
+      - '9090:9090/tcp' # Public HTTP Port
+      - '8118:8118/tcp' # Public HTTPS Port
+      - '9118:9118/tcp' # Admin Web Port
+      - '58946:58946/tcp' # qBittorrent Port
+      - '58946:58946/udp' # qBittorrent Port (UDP)
+
+    environment:
+      # Uncomment this if you want to change the location of
+      # the SQLite DB file within the container
+      # DB_SQLITE_FILE: "/data/database.sqlite"
+      VPN_ENABLED: yes
+      VPN_PROV: pia
+      VPN_CLIENT: openvpn
+      ENABLE_STARTUP_SCRIPTS: 'no'
+      ENABLE_PRIVOXY: 'yes'
+      STRICT_PORT_FORWARD: 'yes'
+      USERSPACE_WIREGUARD: 'no'
+      ENABLE_SOCKS: 'yes'
+      SOCKS_USER: admin
+      SOCKS_PASS: ${SOCKS_PASS}
+      LAN_NETWORK: 192.168.0.0/24
+      NAME_SERVERS: 1.1.1.1,1.0.0.1
+      VPN_INPUT_PORTS: '1234'
+      VPN_OUTPUT_PORTS: '5678'
+      DEBUG: 'false'
+      WEBUI_PORT: '9090'
+      UMASK: '000'
+      PUID: '0'
+      PGID: '0'
+      # Uncomment this if IPv6 is not enabled on your host
+      # DISABLE_IPV6: 'true'
+
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./data:/data
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro

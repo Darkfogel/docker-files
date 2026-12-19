@@ -59,5 +59,7 @@ services:
 volumes:
   satisfactory-chef-01:
     name: satisfactory-chef-01
+    external: true
   satisfactory-chef-02:
     name: satisfactory-chef-02
+    external: true
