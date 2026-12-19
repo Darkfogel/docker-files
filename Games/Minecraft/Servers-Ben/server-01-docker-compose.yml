@@ -1,0 +1,25 @@
+# Stack Portainer : minecraft-ben-01   (VM diaspola)
+# ATTENTION : ce serveur s'est arrêté avec le code 255 (il y a ~2 mois). Lire les logs avant de le redéployer :
+#   docker logs minecraft-ben-01-minecraft-Ben-01-1 --tail 50
+# Deux volumes existent : `minecraft-Ben-01` (B majuscule, utilisé par cette stack) et `minecraft-ben-01` (ancien).
+#   Comparer leur contenu avant tout nettoyage (MIGRATION.md §8).
+# Pas de `restart:` volontairement (comme avant) : à ajouter (`unless-stopped`) une fois l'arrêt 255 compris,
+#   sinon le serveur redémarrerait en boucle.
+services:
+  minecraft-Ben-01:
+    image: itzg/minecraft-server:latest   # épingler (digest) : scripts/running-digests.sh
+    pull_policy: daily                    # à retirer une fois l'image épinglée par digest
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565/tcp"
+    environment:
+      EULA: "TRUE"
+      # TODO : TYPE, VERSION, MEMORY… si définis dans la stack actuelle (scripts/dump-env.sh)
+    volumes:
+      - minecraft-Ben-01:/data
+
+volumes:
+  minecraft-Ben-01:
+    name: minecraft-Ben-01
+    external: true

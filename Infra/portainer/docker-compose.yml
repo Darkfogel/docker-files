@@ -1,0 +1,20 @@
+# NE PAS déployer ce fichier depuis Portainer lui-même.
+# Sur l'hôte :  docker compose -f docker-compose.yml up -d
+# Le plugin Compose n'est PAS installé sur Photon OS (vérifié le 2026-12-19) : l'installer d'abord
+#   (paquet tdnf ou binaire dans /usr/local/lib/docker/cli-plugins/), ou garder le `docker run` actuel.
+# Migration depuis le `docker run` actuel : arrêter et supprimer le conteneur `portainer`, SANS toucher au volume.
+services:
+  portainer:
+    image: portainer/portainer-ce:2.45.5
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9443:9443"
+      # - "8000:8000"   # tunnel Edge Agent : à décommenter seulement si tu utilises des agents Edge
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  portainer_data:
+    external: true

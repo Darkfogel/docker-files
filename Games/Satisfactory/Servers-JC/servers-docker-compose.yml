@@ -1,34 +1,44 @@
-### Ports 7921-7929 - 8921-8929
+# Stack Portainer : satisfactory-jc-01   (VM diaspola)
+# Ports : 7911-7919 (jeu, tcp+udp) et 8911-8919 (messagerie) ; port publié = port interne.
+# Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
+
+x-satisfactory: &satisfactory
+  image: wolveix/satisfactory-server:latest   # épingler (digest) : scripts/running-digests.sh
+  restart: unless-stopped
+  stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
+  deploy:
+    resources:
+      limits:
+        memory: 8G
+      reservations:
+        memory: 4G
+
+x-satisfactory-env: &satisfactory-env
+  MAXPLAYERS: "4"
+  PGID: "1000"
+  PUID: "1000"
+  STEAMBETA: "false"
 
 services:
   satisfactory-loverboy-01:
-    container_name: 'satisfactory-loverboy-01'
-    hostname: 'satisfactory-loverboy-01'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-loverboy-01
+    hostname: satisfactory-loverboy-01
     labels:
-    - "description=loverboy 1.0"
-    - "date=2024-12"
+      - "description=loverboy 1.0"
+      - "date=2024-12"
     ports:
-      - '7911:7911/tcp'
-      - '7911:7911/udp'
-      - '8911:8911/tcp'
+      - "7911:7911/tcp"
+      - "7911:7911/udp"
+      - "8911:8911/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7911"
+      SERVERMESSAGINGPORT: "8911"
     volumes:
       - satisfactory-loverboy-01:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7911
-      - SERVERMESSAGINGPORT=8911
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
 
 volumes:
   satisfactory-loverboy-01:
     name: satisfactory-loverboy-01
+    external: true

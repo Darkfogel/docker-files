@@ -1,0 +1,16 @@
+# ARCHIVE : ne pas déployer. Conteneur arrêté depuis 14 mois ; ce fichier garde la trace de sa configuration.
+# Le volume barotrauma-phil-01 contient ses données : à exporter (scripts/volume-tar.sh) avant toute suppression.
+services:
+  barotrauma:
+    image: yanwk/barotrauma-server:slim
+    container_name: barotrauma-phil-01
+    restart: "no"
+    ports:
+      - "27015:27015/udp"
+      - "27016:27016/udp"
+    volumes:
+      - barotrauma-phil-01:/home/runner/Steam/steamapps/common/Barotrauma Dedicated Server
+
+volumes:
+  barotrauma-phil-01:
+    external: true

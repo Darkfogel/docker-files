@@ -1,63 +1,65 @@
-### Ports 7921-7929 - 8921-8929
+# Stack Portainer : satisfactory-enfants-01   (VM diaspola)
+# Ports : 7931-7939 (jeu, tcp+udp) et 8931-8939 (messagerie) ; port publié = port interne.
+# Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
+
+x-satisfactory: &satisfactory
+  image: wolveix/satisfactory-server:latest   # épingler (digest) : scripts/running-digests.sh
+  restart: unless-stopped
+  stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
+  deploy:
+    resources:
+      limits:
+        memory: 8G
+      reservations:
+        memory: 4G
+
+x-satisfactory-env: &satisfactory-env
+  MAXPLAYERS: "4"
+  PGID: "1000"
+  PUID: "1000"
+  STEAMBETA: "false"
 
 services:
   satisfactory-ben-01:
-    container_name: 'satisfactory-ben-01'
-    hostname: 'satisfactory-ben-01'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-ben-01
+    hostname: satisfactory-ben-01
     labels:
-    - "description=Ben 1.0"
-    - "date=2025-07"
+      - "description=Ben 1.0"
+      - "date=2025-07"
     ports:
-      - '7931:7931/tcp'
-      - '7931:7931/udp'
-      - '8931:8931/tcp'
+      - "7931:7931/tcp"
+      - "7931:7931/udp"
+      - "8931:8931/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7931"
+      SERVERMESSAGINGPORT: "8931"
     volumes:
       - satisfactory-ben-01:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7931
-      - SERVERMESSAGINGPORT=8931
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+
   satisfactory-phil-01:
-    container_name: 'satisfactory-phil-01'
-    hostname: 'satisfactory-phil-01'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-phil-01
+    hostname: satisfactory-phil-01
     labels:
-    - "description=Phil 1.0"
-    - "date=2024-03"
+      - "description=Phil 1.0"
+      - "date=2024-03"
     ports:
-      - '7932:7932/tcp'
-      - '7932:7932/udp'
-      - '8932:8932/tcp'
+      - "7932:7932/tcp"
+      - "7932:7932/udp"
+      - "8932:8932/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7932"
+      SERVERMESSAGINGPORT: "8932"
     volumes:
       - satisfactory-phil-01:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7932
-      - SERVERMESSAGINGPORT=8932
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
 
 volumes:
   satisfactory-ben-01:
     name: satisfactory-ben-01
+    external: true
   satisfactory-phil-01:
     name: satisfactory-phil-01
+    external: true

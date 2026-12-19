@@ -1,0 +1,33 @@
+# Stack Portainer : audiobookshelf-01   (VM diaspola)
+# Données : volumes existants (aucune migration). Avant, ils étaient déclarés sans nom ; Compose les
+#   avait préfixés du nom de la stack : audiobookshelf-01_audiobooks-*. Vérifier avec
+#   `docker volume ls | grep audiobooks` avant de déployer (si le préfixe diffère, corriger ici).
+# Médias : partage NAS DS920-Media. Prérequis : réseau `proxy` (scripts/00-create-networks.sh).
+services:
+  app:
+    image: advplyr/audiobookshelf:edge   # `edge` = branche de développement : viser un tag de version
+    restart: unless-stopped
+    ports:
+      - "13787:80"
+    environment:
+      TZ: ${TZ:-America/Toronto}
+    volumes:
+      - DS920-Media:/audiobooks
+      - DS920-Media:/podcasts
+      - audiobookshelf-01_audiobooks-config:/config
+      - audiobookshelf-01_audiobooks-metadata:/metadata
+    networks:
+      - default
+      - proxy
+
+volumes:
+  DS920-Media:
+    external: true
+  audiobookshelf-01_audiobooks-config:
+    external: true
+  audiobookshelf-01_audiobooks-metadata:
+    external: true
+
+networks:
+  proxy:
+    external: true

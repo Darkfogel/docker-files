@@ -1,0 +1,42 @@
+# Stack Portainer : pihole   (VM diaspola)
+# More info at https://github.com/pi-hole/docker-pi-hole/ and https://docs.pi-hole.net/
+# Données : volume pihole_etc, à créer depuis l'ancien dossier relatif AVANT de déployer ce fichier
+#   (MIGRATION.md §4 : /data/compose/60/Tools/pihole/etc-pihole -> pihole_etc).
+# Prérequis : réseau `proxy` (scripts/00-create-networks.sh). Avant : réseau nginx-proxy-manager_default.
+# Secrets (mot de passe web) : variable Portainer, jamais dans Git.
+services:
+  pihole:
+    image: pihole/pihole:latest   # épingler (digest) : scripts/running-digests.sh
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "5080:80/tcp"     # interface web (80 est réservé à Nginx Proxy Manager)
+      - "5443:443/tcp"    # FTL génère un certificat autosigné
+      # - "67:67/udp"     # si Pi-hole sert de DHCP
+      # - "123:123/udp"   # si Pi-hole sert de NTP
+    environment:
+      TZ: ${TZ:-America/Toronto}
+      # Mode d'écoute requis derrière le réseau bridge de Docker
+      FTLCONF_dns_listeningMode: "all"
+      # Mot de passe web : décommenter et saisir PIHOLE_PASSWORD dans Portainer.
+      # Sans cette variable, le mot de passe existant stocké dans pihole_etc est conservé.
+      # FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      # TODO : reprendre ici les autres variables de la stack actuelle (scripts/dump-env.sh pihole)
+    volumes:
+      - pihole_etc:/etc/pihole
+    cap_add:
+      # - NET_ADMIN   # requis seulement si Pi-hole sert de DHCP
+      # - SYS_TIME    # requis seulement si Pi-hole règle l'heure de l'hôte (NTP)
+      - SYS_NICE      # facultatif : plus de temps processeur
+    networks:
+      - proxy
+
+volumes:
+  pihole_etc:
+    external: true
+
+networks:
+  proxy:
+    external: true

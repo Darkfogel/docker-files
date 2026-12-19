@@ -1,63 +1,85 @@
-### Ports 7921-7929 - 8921-8929
+# Stack Portainer : satisfactory-chef-01   (VM diaspola)
+# Ports : 7921-7929 (jeu, tcp+udp) et 8921-8929 (messagerie) ; port publié = port interne.
+# Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
+
+x-satisfactory: &satisfactory
+  image: wolveix/satisfactory-server:latest   # épingler (digest) : scripts/running-digests.sh
+  restart: unless-stopped
+  stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
+  deploy:
+    resources:
+      limits:
+        memory: 8G
+      reservations:
+        memory: 4G
+
+x-satisfactory-env: &satisfactory-env
+  MAXPLAYERS: "4"
+  PGID: "1000"
+  PUID: "1000"
+  STEAMBETA: "false"
 
 services:
   satisfactory-chef-01:
-    container_name: 'satisfactory-chef-01'
-    hostname: 'satisfactory-chef-01'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-chef-01
+    hostname: satisfactory-chef-01
     labels:
-    - "description=Chef 1.0"
-    - "date=2024-12"
+      - "description=Chef 1.0"
+      - "date=2024-12"
     ports:
-      - '7921:7921/tcp'
-      - '7921:7921/udp'
-      - '8921:8921/tcp'
+      - "7921:7921/tcp"
+      - "7921:7921/udp"
+      - "8921:8921/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7921"
+      SERVERMESSAGINGPORT: "8921"
     volumes:
       - satisfactory-chef-01:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7921
-      - SERVERMESSAGINGPORT=8921
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+
   satisfactory-chef-02:
-    container_name: 'satisfactory-chef-02'
-    hostname: 'satisfactory-chef-02'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-chef-02
+    hostname: satisfactory-chef-02
     labels:
-    - "description=Chef 1.1"
-    - "date=2025-10"
+      - "description=Chef 1.1"
+      - "date=2025-10"
     ports:
-      - '7922:7922/tcp'
-      - '7922:7922/udp'
-      - '8922:8922/tcp'
+      - "7922:7922/tcp"
+      - "7922:7922/udp"
+      - "8922:8922/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7922"
+      SERVERMESSAGINGPORT: "8922"
     volumes:
       - satisfactory-chef-02:/config
+
+  # TODO à confirmer : vu dans l'audit du 2026-12-17 (conteneur `satisfactory-1.2`, ports 7951/8951,
+  # volume `satisfactory-1.2`) mais absent de l'ancien compose : ajouté dans l'éditeur Portainer ?
+  # Variables ci-dessous DÉDUITES des ports : vérifier avec `scripts/dump-env.sh satisfactory-1.2`.
+  satisfactory-1.2:
+    <<: *satisfactory
+    container_name: satisfactory-1.2
+    ports:
+      - "7951:7951/tcp"
+      - "7951:7951/udp"
+      - "8951:8951/tcp"
     environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7922
-      - SERVERMESSAGINGPORT=8922
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7951"
+      SERVERMESSAGINGPORT: "8951"
+    volumes:
+      - satisfactory-1.2:/config
 
 volumes:
   satisfactory-chef-01:
     name: satisfactory-chef-01
+    external: true
   satisfactory-chef-02:
     name: satisfactory-chef-02
+    external: true
+  satisfactory-1.2:
+    name: satisfactory-1.2
+    external: true

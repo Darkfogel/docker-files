@@ -1,0 +1,46 @@
+# Stack Portainer : arch-qbittorrent   (VM diaspola)
+# qBittorrent sort par le VPN de Gluetun : il partage son réseau (network_mode: service:gluetun).
+# Données : volume qbittorrent_config, à créer depuis l'ancien dossier relatif (MIGRATION.md §4).
+# À COMPLÉTER depuis la stack actuelle : variables VPN de gluetun (fournisseur, identifiants…)
+#   et variables de qbittorrent (PUID/PGID, etc.). Secrets : à saisir dans Portainer, jamais dans Git.
+# Port web : 8080 par défaut. Passer QBT_WEBUI_PORT=8081 AVANT de déployer UniFi (qui a besoin du 8080).
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest   # épingler (digest) : scripts/running-digests.sh
+    container_name: gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "8001:8000/tcp"                      # serveur de contrôle de gluetun
+      - "${QBT_WEBUI_PORT:-8080}:8080/tcp"   # interface web de qBittorrent
+    environment:
+      TZ: ${TZ:-America/Toronto}
+      # TODO : VPN_SERVICE_PROVIDER, identifiants, serveurs… (stack actuelle)
+
+  qbittorrent:
+    image: binhex/arch-qbittorrent:latest   # épingler (digest) : scripts/running-digests.sh
+    container_name: arch-qbittorrent
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-America/Toronto}
+      # TODO : PUID, PGID, WEBUI_PORT, LAN_NETWORK… (stack actuelle)
+    volumes:
+      - qbittorrent_config:/config
+      - DS920-Media:/media
+      - DS920-Sources:/sources
+      - /etc/localtime:/etc/localtime:ro
+
+volumes:
+  qbittorrent_config:
+    external: true
+  DS920-Media:
+    external: true
+  DS920-Sources:
+    external: true

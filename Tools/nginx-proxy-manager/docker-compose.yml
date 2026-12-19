@@ -1,0 +1,27 @@
+# Stack Portainer : nginx-proxy-manager
+# Cible : diaspola (actuellement sur shangrila).
+# Données : volumes npm_data et npm_letsencrypt, à importer AVANT le déploiement (MIGRATION.md §5).
+# Prérequis : réseau `proxy` (scripts/00-create-networks.sh).
+services:
+  app:
+    image: jc21/nginx-proxy-manager:latest   # épingler (digest) : scripts/running-digests.sh
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "81:81"     # interface d'administration : à garder accessible depuis le LAN seulement
+      - "443:443"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+
+volumes:
+  npm_data:
+    external: true
+  npm_letsencrypt:
+    external: true
+
+networks:
+  proxy:
+    external: true

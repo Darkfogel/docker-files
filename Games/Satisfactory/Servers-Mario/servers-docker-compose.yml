@@ -1,92 +1,109 @@
-### Ports 7901-7909 - 8901-8909
+# Stack Portainer : satisfactory-mario   (VM diaspola)
+# Ports : 7901-7909 (jeu, tcp+udp) et 8901-8909 (messagerie) ; port publié = port interne.
+# Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
+# Image robtme (pas wolveix) : vérifier que le dossier `saved` est au même endroit pour les sauvegardes
+#   (scripts/backup-targets.conf).
+
+x-satisfactory: &satisfactory
+  image: robtme/satisfactory-server:latest   # épingler (digest) : scripts/running-digests.sh
+  restart: unless-stopped
+  stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
+  deploy:
+    resources:
+      limits:
+        memory: 8G
+      reservations:
+        memory: 4G
+
+x-satisfactory-env: &satisfactory-env
+  MAXPLAYERS: "4"
+  PGID: "1000"
+  PUID: "1000"
+  STEAMBETA: "false"
 
 services:
   satisfactory-mario-01:
-    container_name: 'satisfactory-mario-01'
-    hostname: 'satisfactory-mario-01'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-mario-01
+    hostname: satisfactory-mario-01
     labels:
-    - "description=Mario 1.0 Rocky Desert"
-    - "date=2024-12"
+      - "description=Mario 1.0 Rocky Desert"
+      - "date=2024-12"
     ports:
-      - '7901:7901/tcp'
-      - '7901:7901/udp'
-      - '8901:8901/tcp'
+      - "7901:7901/tcp"
+      - "7901:7901/udp"
+      - "8901:8901/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7901"
+      SERVERMESSAGINGPORT: "8901"
     volumes:
       - satisfactory-mario-01:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7901
-      - SERVERMESSAGINGPORT=8901
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+
   satisfactory-mario-02:
-    container_name: 'satisfactory-mario-02'
-    hostname: 'satisfactory-mario-02'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-mario-02
+    hostname: satisfactory-mario-02
     labels:
-    - "description=Mario 1.0 - Northern Forest"
-    - "date=2025-10"
+      - "description=Mario 1.0 - Northern Forest"
+      - "date=2025-10"
     ports:
-      - '7902:7902/tcp'
-      - '7902:7902/udp'
-      - '8902:8902/tcp'
+      - "7902:7902/tcp"
+      - "7902:7902/udp"
+      - "8902:8902/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7902"
+      SERVERMESSAGINGPORT: "8902"
     volumes:
       - satisfactory-mario-02:/config
-    environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7902
-      - SERVERMESSAGINGPORT=8902
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+
   satisfactory-mario-03:
-    container_name: 'satisfactory-mario-03'
-    hostname: 'satisfactory-mario-03'
-    image: 'wolveix/satisfactory-server:latest'
+    <<: *satisfactory
+    container_name: satisfactory-mario-03
+    hostname: satisfactory-mario-03
     labels:
-    - "description=Mario 1.1"
-    - "date=??"
+      - "description=Mario 1.1"
+      - "date=??"
     ports:
-      - '7903:7903/tcp'
-      - '7903:7903/udp'
-      - '8903:8903/tcp'
+      - "7903:7903/tcp"
+      - "7903:7903/udp"
+      - "8903:8903/tcp"
+    environment:
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7903"
+      SERVERMESSAGINGPORT: "8903"
     volumes:
       - satisfactory-mario-03:/config
+
+  satisfactory-mario-05:
+    <<: *satisfactory
+    container_name: satisfactory-mario-05
+    hostname: satisfactory-mario-05
+    labels:
+      - "description=SatisfactoryPlus 1.2"
+      - "date=2026-10"
+    ports:
+      - "7905:7905/tcp"
+      - "7905:7905/udp"
+      - "8905:8905/tcp"
     environment:
-      - MAXPLAYERS=4
-      - PGID=1000
-      - PUID=1000
-      - STEAMBETA=false
-      - SERVERGAMEPORT=7903
-      - SERVERMESSAGINGPORT=8903
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          memory: 8G
-        reservations:
-          memory: 4G
+      <<: *satisfactory-env
+      SERVERGAMEPORT: "7905"
+      SERVERMESSAGINGPORT: "8905"
+    volumes:
+      - satisfactory-mario-05:/config
 
 volumes:
   satisfactory-mario-01:
     name: satisfactory-mario-01
+    external: true
   satisfactory-mario-02:
     name: satisfactory-mario-02
+    external: true
   satisfactory-mario-03:
     name: satisfactory-mario-03
+    external: true
+  satisfactory-mario-05:
+    name: satisfactory-mario-05
+    external: true
