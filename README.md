@@ -1,43 +1,81 @@
 # docker-files
 
-Source de vérité de toutes les stacks Docker du homelab (ESXi + Photon OS + Portainer).
-Contexte complet, décisions et problèmes ouverts : [CLAUDE.md](CLAUDE.md).
+Source de vérité de toutes les stacks Docker du homelab (VMs Photon OS sous ESXi, gérées par Portainer 2.45).
+Cible : tout regrouper sur **diaspola** (jeux, téléchargements, Pi-hole, Nginx Proxy Manager, UniFi).
 
-## Déployer une stack
+- Contexte, décisions, problèmes ouverts : [CLAUDE.md](CLAUDE.md)
+- Migration des données et bascule Git vers `main` : [MIGRATION.md](MIGRATION.md) (§11 pour Git)
 
-Portainer → *Stacks → Add stack → Repository*
+## Arborescence
 
-- Repository URL : ce dépôt ; reference : `refs/heads/main`
-- Compose path : chemin du fichier, ex. `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml`
-- Nom de stack : **identique** au nom actuel
-- Variables : celles du `.env.example` du dossier, saisies dans *Environment variables*
+```
+Tools/
+  nginx-proxy-manager/   NPM (venant de shangrila)
+  pihole/
+  porkbun-ddns/          DDNS home.zetegenia.ca
+  audiobookshelf/
+  qbittorrent-vpn/       Gluetun + qBittorrent
+  unifi/                 contrôleur + MongoDB 3.6 (venant de pogrom)
+  _archive/              arch-qbittorrentvpn (ne pas déployer)
+Games/
+  Satisfactory/Servers-{Mario,Chef,Enfants,JC}/
+  Minecraft/{Servers-Ben,MineOS}/
+  Subnautica-Nitrox/Servers-Phil/
+  ProjectZomboid/Server-01/
+  _archive/Barotrauma-Phil/   (ne pas déployer)
+Infra/portainer/         déployé en ligne de commande, pas via Portainer
+scripts/                 sauvegardes, migration, aide (cloner le dépôt dans /opt/docker-files sur diaspola)
+renovate.json            propositions de mise à jour d'images (PR)
+```
 
-Ne jamais déplacer ni renommer un compose déjà déployé : Portainer suit le chemin exact.
+## Stacks Portainer
+
+Nommer la stack **exactement** comme la colonne « Stack » (mêmes noms de projet, de conteneurs et de réseaux
+qu'aujourd'hui). Référence Git : `refs/heads/main`.
+
+| Stack | Compose path | Données | VM |
+|---|---|---|---|
+| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | volumes existants | diaspola |
+| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | volumes existants | diaspola |
+| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | volumes existants | diaspola |
+| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | volumes existants | diaspola |
+| minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | volume existant | diaspola |
+| mineos | `Games/Minecraft/MineOS/docker-compose.yml` | volume existant (macvlan) | diaspola |
+| subnautica-phil | `Games/Subnautica-Nitrox/Servers-Phil/server01-docker-compose.yml` | volumes existants | diaspola |
+| zomboid | `Games/ProjectZomboid/Server-01/docker-compose.yml` | volumes existants | diaspola |
+| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | volumes existants + NAS | diaspola |
+| porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | aucune | diaspola |
+| pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` (à créer, MIGRATION §4) | diaspola |
+| arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | `qbittorrent_config` (à créer) + NAS | diaspola |
+| nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | `npm_data`, `npm_letsencrypt` (à importer) | shangrila → diaspola |
+| unifi | `Tools/unifi/docker-compose.yml` | restauration `.unf` | pogrom → diaspola |
+| *(CLI)* portainer | `Infra/portainer/docker-compose.yml` | `portainer_data` | diaspola |
+
+Les stacks déjà déployées depuis Git gardent leur ancien nom de fichier (`servers-docker-compose.yml`…) : on peut
+ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvelles stacks utilisent
+`docker-compose.yml`.
 
 ## Conventions
 
-- **Volumes nommés `external: true`** : créés avant le déploiement (`docker volume create <nom>`) ; un volume
-  manquant fait échouer la stack au lieu de démarrer un serveur vide. Pas de chemins relatifs (`./data`).
-- **Secrets** : `${VARIABLE}` dans le compose, valeurs dans Portainer, modèle dans `.env.example`.
-  Les fichiers `*.env` / `secrets.env` sont ignorés par Git.
-- **Archives** : `_archive/` = stacks retirées, conservées pour référence, à ne pas déployer.
-- Valider avant de pousser : `docker compose -f <fichier> config > /dev/null`.
+- **Volumes nommés, tous `external: true`.** Un volume manquant fait échouer le déploiement au lieu de démarrer
+  avec des données vides. Les volumes à créer le sont *avant* le déploiement (MIGRATION.md).
+- **Pas de chemins relatifs** (`./data`) : ils dépendent de l'identifiant de stack Portainer, qui change quand une
+  stack est supprimée puis recréée.
+- **Secrets** : jamais dans Git. `${VARIABLE}` dans le compose, valeurs dans Portainer (*Environment variables*),
+  modèle dans le `.env.example` du dossier. `*.env` et `secrets.env` sont ignorés par Git.
+- **Images** : `latest` aujourd'hui, à épingler par digest avec `scripts/running-digests.sh`. Renovate propose ensuite
+  les mises à jour en pull requests (serveurs de jeu : approbation manuelle).
+- **Redémarrage** : `unless-stopped` partout (sauf exception documentée dans le fichier).
+- **Réseau partagé** `proxy` (NPM ↔ services web) : `scripts/00-create-networks.sh`.
+- **Archives** : `_archive/` = stacks retirées, gardées pour référence.
+- **Git** : `main` = ce qui est déployé. Travail sur une branche, merge par pull request, tag `deploy-AAAA-MM-JJ`
+  après chaque vague validée.
+- Valider avant de pousser : `docker compose -f <fichier> config -q`.
 
-## Stacks
+## Déployer une stack (Portainer → Stacks → Add stack → Repository)
 
-| Dossier | Contenu | VM |
-|---|---|---|
-| `Games/Satisfactory/Servers-Mario` | 4 serveurs (`robtme`), ports 7901-7905 | diaspola |
-| `Games/Satisfactory/Servers-JC` | 1 serveur, port 7911 | diaspola |
-| `Games/Satisfactory/Servers-Chef` | 2 serveurs, ports 7921-7922 | diaspola |
-| `Games/Satisfactory/Servers-Enfants` | 2 serveurs, ports 7931-7932 | diaspola |
-| `Games/Minecraft/Servers-Ben` | itzg/minecraft-server, 25565 | diaspola |
-| `Games/Subnautica-Nitrox/Servers-Phil` | Nitrox, 11000/udp | diaspola |
-| `Tools/audiobookshelf` | Audiobookshelf, 13787 | diaspola |
-| `Tools/pihole` | Pi-hole, DNS 53, web 5080/5443 | diaspola |
-| `Tools/porkbun-ddns` | DDNS `home.zetegenia.ca` | diaspola |
-| `Tools/nginx-proxy-manager` | NPM 80/81/443 | shangrila → diaspola |
-| `Tools/Traefik` | essai, non retenu à ce jour | — |
-
-À importer depuis `docker-stacks` : UniFi, qBittorrent + Gluetun, Project Zomboid, MineOS, Portainer, scripts de
-sauvegarde, `MIGRATION.md`, `renovate.json`.
+1. Name : la colonne « Stack » ci-dessus.
+2. Repository URL / authentification : ce dépôt ; reference : `refs/heads/main`.
+3. Compose path : la colonne « Compose path ».
+4. Environment variables : celles du `.env.example` et les secrets.
+5. *GitOps updates* : seulement pour `porkbun-ddns` et `audiobookshelf-01` (pas pour les jeux, Pi-hole, NPM, UniFi).

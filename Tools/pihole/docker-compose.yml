@@ -1,46 +1,42 @@
+# Stack Portainer : pihole   (VM diaspola)
 # More info at https://github.com/pi-hole/docker-pi-hole/ and https://docs.pi-hole.net/
+# Données : volume pihole_etc, à créer depuis l'ancien dossier relatif AVANT de déployer ce fichier
+#   (MIGRATION.md §4 : /data/compose/60/Tools/pihole/etc-pihole -> pihole_etc).
+# Prérequis : réseau `proxy` (scripts/00-create-networks.sh). Avant : réseau nginx-proxy-manager_default.
+# Secrets (mot de passe web) : variable Portainer, jamais dans Git.
 services:
   pihole:
+    image: pihole/pihole:latest   # épingler (digest) : scripts/running-digests.sh
     container_name: pihole
-    image: pihole/pihole:latest
-    networks:
-      - nginx-proxy-manager_default
+    restart: unless-stopped
     ports:
-      # DNS Ports
       - "53:53/tcp"
       - "53:53/udp"
-      # Default HTTP Port
-      - "5080:80/tcp"
-      # Default HTTPs Port. FTL will generate a self-signed certificate
-      - "5443:443/tcp"
-      # Uncomment the below if using Pi-hole as your DHCP Server
-      #- "67:67/udp"
-      # Uncomment the line below if you are using Pi-hole as your NTP server
-      #- "123:123/udp"
+      - "5080:80/tcp"     # interface web (80 est réservé à Nginx Proxy Manager)
+      - "5443:443/tcp"    # FTL génère un certificat autosigné
+      # - "67:67/udp"     # si Pi-hole sert de DHCP
+      # - "123:123/udp"   # si Pi-hole sert de NTP
     environment:
-      # Set the appropriate timezone for your location from
-      # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones, e.g:
-      TZ: 'America/Toronto'
-      # Set a password to access the web interface. Not setting one will result in a random password being assigned
-      #FTLCONF_webserver_api_password: 'correct horse battery staple'
-      # If using Docker's default `bridge` network setting the dns listening mode should be set to 'all'
-      FTLCONF_dns_listeningMode: 'all'
-    # Volumes store your data between container upgrades
+      TZ: ${TZ:-America/Toronto}
+      # Mode d'écoute requis derrière le réseau bridge de Docker
+      FTLCONF_dns_listeningMode: "all"
+      # Mot de passe web : décommenter et saisir PIHOLE_PASSWORD dans Portainer.
+      # Sans cette variable, le mot de passe existant stocké dans pihole_etc est conservé.
+      # FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      # TODO : reprendre ici les autres variables de la stack actuelle (scripts/dump-env.sh pihole)
     volumes:
-      # For persisting Pi-hole's databases and common configuration file
-      - './etc-pihole:/etc/pihole'
-      # Uncomment the below if you have custom dnsmasq config files that you want to persist. Not needed for most starting fresh with Pi-hole v6. If you're upgrading from v5 you and have used this directory before, you should keep it enabled for the first v6 container start to allow for a complete migration. It can be removed afterwards. Needs environment variable FTLCONF_misc_etc_dnsmasq_d: 'true'
-      #- './etc-dnsmasq.d:/etc/dnsmasq.d'
+      - pihole_etc:/etc/pihole
     cap_add:
-      # See https://github.com/pi-hole/docker-pi-hole#note-on-capabilities
-      # Required if you are using Pi-hole as your DHCP server, else not needed
-      #- NET_ADMIN
-      # Required if you are using Pi-hole as your NTP client to be able to set the host's system time
-      #- SYS_TIME
-      # Optional, if Pi-hole should get some more processing time
-      - SYS_NICE
-    restart: unless-stopped
+      # - NET_ADMIN   # requis seulement si Pi-hole sert de DHCP
+      # - SYS_TIME    # requis seulement si Pi-hole règle l'heure de l'hôte (NTP)
+      - SYS_NICE      # facultatif : plus de temps processeur
+    networks:
+      - proxy
+
+volumes:
+  pihole_etc:
+    external: true
 
 networks:
-  nginx-proxy-manager_default:
+  proxy:
     external: true

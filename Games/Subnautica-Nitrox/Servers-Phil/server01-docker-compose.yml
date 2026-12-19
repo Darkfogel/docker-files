@@ -1,23 +1,26 @@
+# Stack Portainer : subnautica-phil   (VM diaspola)
+# Données : volumes existants (aucune migration).
 services:
   nitrox:
-    image: "cuteminded/nitrox-server:latest"
-    restart: "unless-stopped"
+    image: cuteminded/nitrox-server:latest   # épingler (digest) : scripts/running-digests.sh
+    restart: unless-stopped
     tty: true
     stdin_open: true
     ports:
-      - "11000:11000/udp" # Nitrox Game Port
-      - "50000:50000" # GUI Config Editor Port (if enabled)
+      - "11000:11000/udp"   # port de jeu Nitrox
+      - "50000:50000/tcp"   # éditeur de configuration (si activé)
     environment:
-      TZ: "Etc/GMT-5"
+      # Avant : "Etc/GMT-5", qui signifie UTC+5 (signe POSIX inversé). America/Toronto = heure de l'Est.
+      TZ: ${TZ:-America/Toronto}
       SUBNAUTICA_INSTALLATION_PATH: "/mnt/subnautica"
     volumes:
       - subnautica-phil-config-01:/app/config/Nitrox
       - subnautica-phil-gamefiles-01:/mnt/subnautica
 
 volumes:
-  subnautica-phil-gamefiles-01:
-    name: subnautica-phil-gamefiles-01
-    external: true
   subnautica-phil-config-01:
     name: subnautica-phil-config-01
+    external: true
+  subnautica-phil-gamefiles-01:
+    name: subnautica-phil-gamefiles-01
     external: true

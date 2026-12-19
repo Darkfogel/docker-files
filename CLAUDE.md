@@ -40,9 +40,13 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
    de jeu : approbation manuelle.
 6. **Port 8080** : qBittorrent (via Gluetun) passe à `QBT_WEBUI_PORT=8081` avant de déployer UniFi, qui en a besoin.
 
-**Non tranché : Traefik ou Nginx Proxy Manager.** Le plan prévoit NPM consolidé sur diaspola, mais
-`Tools/Traefik/` (essai v3.5, ports 80/443/7777/8888, dashboard `traefik.home.arpa`) existe dans le dépôt.
-Demander à l'utilisateur avant de toucher au reverse proxy. Les deux ne peuvent pas cohabiter sur 80/443.
+7. **Reverse proxy : Nginx Proxy Manager** (décision du 2026-12-19). Traefik est réservé à un autre projet :
+   retiré de ce dépôt, récupérable via `git show pre-migration-2026-12:Tools/Traefik/docker-compose.yml`
+   (tag à créer, MIGRATION.md §11 G1).
+8. **Git : toutes les stacks suivent `refs/heads/main`** ; tags `deploy-AAAA-MM-JJ` comme points de retour ;
+   GitOps auto seulement pour porkbun-ddns et audiobookshelf-01. Plan de bascule : MIGRATION.md §11.
+9. **Chemins des compose déjà déployés conservés** (`servers-docker-compose.yml`, etc.) pour permettre la bascule
+   sur place ; les nouvelles stacks utilisent `docker-compose.yml`.
 
 ## Git et déploiement
 
@@ -61,12 +65,15 @@ Demander à l'utilisateur avant de toucher au reverse proxy. Les deux ne peuvent
 - **Photon OS de diaspola** : noyau 6.12.122, Docker 29.8.0, tdnf 3.6.7, rpm 6.1.1. `tdnf check-update` ne propose plus rien.
 - **Portainer de diaspola** : 2.45.5 (image épinglée), conteneur recréé en `docker run` (ports 8000 et 9443,
   `--restart=always`, volume `portainer_data`). Ancien conteneur renommé `portainer-old` puis à supprimer.
-- **Dépôt `docker-stacks`** généré dans le projet Claude (16 compose, scripts, `MIGRATION.md`, `README.md`) :
-  **pas encore importé ici** (voir « À faire » n° 2).
-- **Script de sauvegarde** `backup-snapshots.sh` + `backup-targets.conf` (dans `docker-stacks`, voir plus bas).
-- **Ce dépôt (2026-12-19)** : `.gitignore` / `.gitattributes` (LF), `external: true` sur les volumes nommés des
-  jeux (Satisfactory ×4 stacks, Minecraft Ben, Subnautica), secrets porkbun-ddns en `${APIKEY}` / `${SECRETAPIKEY}`,
-  ancien `arch-qbittorrentvpn` déplacé dans `Tools/_archive/`. Historique Git vérifié : aucune vraie clé commitée.
+- **Dépôt `docker-stacks`** (généré dans le projet Claude) **fusionné dans ce dépôt le 2026-12-19** : scripts,
+  `MIGRATION.md`, `renovate.json`, stacks UniFi, qBittorrent+Gluetun, Zomboid, MineOS, Barotrauma (archive),
+  `Infra/portainer`. Pour les stacks qui existaient déjà ici : structure des squelettes (`external`,
+  `stop_grace_period`, en-têtes) + variables d'environnement réelles de l'ancien compose. `/opt/docker-stacks`
+  renommé `/opt/docker-files` dans les scripts et la doc.
+- **Script de sauvegarde** `scripts/backup-snapshots.sh` + `scripts/backup-targets.conf` (voir plus bas).
+- **Hygiène du dépôt** : `.gitignore` / `.gitattributes` (LF), secrets porkbun-ddns en `${APIKEY}` /
+  `${SECRETAPIKEY}`, ancien `arch-qbittorrentvpn` dans `Tools/_archive/`, Traefik et fichiers d'essai Satisfactory
+  retirés. Historique Git vérifié : aucune vraie clé commitée.
 
 ## Leçons de la mise à jour de Photon (à réutiliser sur shangrila et pogrom)
 
@@ -86,31 +93,29 @@ Demander à l'utilisateur avant de toucher au reverse proxy. Les deux ne peuvent
 
 ## À faire (ordre suggéré)
 
-1. **Importer le contenu de `docker-stacks`** dans ce dépôt : `scripts/`, `MIGRATION.md`, `renovate.json`,
-   `Infra/portainer`, et les stacks absentes ici (`Tools/unifi`, `Tools/qbittorrent-vpn` (Gluetun),
-   `Games/ProjectZomboid`, `Games/Minecraft/MineOS`, `Games/_archive/Barotrauma-Phil`). **Fusionner, ne pas
-   remplacer** : pour les stacks déjà ici, garder le chemin existant et n'y reporter que ce qui manque.
-2. **Compléter les variables d'environnement** des squelettes importés (chaque `# TODO`). Source : éditeur de stack
-   dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, zomboid, mineos,
+   pihole, satisfactory-1.2). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+   Puis valider avec `docker compose config` sur diaspola et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 6 volumes à hash sur diaspola,
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
-   fichiers d'essai `Games/Satisfactory/_docker-compose.yml` et `common-docker-compose.yml` (vérifier d'abord
-   qu'aucune stack Portainer ne les utilise ; `common` déclare les volumes `satisfactory-01-*`).
+   volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
+6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
 
-## État des compose de ce dépôt (écarts avec les décisions)
+## Points d'attention dans les compose
 
-| Fichier | Écart |
+| Fichier | Point |
 |---|---|
-| `Tools/audiobookshelf` | volumes `audiobooks-config/-metadata` sans `name:` → nom réel préfixé par la stack (à relever avec `docker volume ls`) avant `external: true` ; image `:edge` |
-| `Tools/nginx-proxy-manager` | `./data`, `./letsencrypt` (chemins relatifs, tourne encore sur shangrila) ; `secrets.env` local contient des variables MySQL alors que le compose utilise SQLite |
-| `Tools/pihole` | `./etc-pihole` relatif (`/data/compose/60`) ; dépend du réseau externe `nginx-proxy-manager_default` |
-| `Tools/porkbun-ddns` | variables `APIKEY` / `SECRETAPIKEY` à saisir dans Portainer |
-| `Tools/Traefik` | essai, non tranché (voir plus haut) ; mot de passe basicauth de test en clair dans les labels |
-| `Games/Minecraft/Servers-Ben` | pas de `restart:` ; nom de service `minecraft-Ben-01` (majuscule) |
-| `Games/Subnautica-Nitrox` | `TZ: Etc/GMT-5` signifie UTC**+5** (signe POSIX inversé) ; probablement `America/Toronto` voulu |
+| `Tools/audiobookshelf` | volumes supposés `audiobookshelf-01_audiobooks-*` (avant : sans nom, préfixés par la stack) : vérifier avec `docker volume ls` ; image `:edge` |
+| `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
+| `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
+| `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
+| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) repris de l'audit, variables déduites des ports : à confirmer |
+| `Games/Minecraft/Servers-Ben` | pas de `restart:` volontairement tant que l'arrêt 255 n'est pas compris |
+| `Games/Subnautica-Nitrox` | `TZ` passé de `Etc/GMT-5` (= UTC+5) à `America/Toronto` |
 | Tous | images `:latest`, pas encore épinglées par digest |
 
 ## Problèmes ouverts (non résolus)
@@ -163,12 +168,18 @@ Demander à l'utilisateur avant de toucher au reverse proxy. Les deux ne peuvent
 ```
 Games/
   Minecraft/Servers-Ben/          server-01-docker-compose.yml
-  Satisfactory/Servers-{Mario,Chef,Enfants,JC}/   *-docker-compose.yml
-  Satisfactory/_docker-compose.yml, common-docker-compose.yml   (essais, voir Ménage)
+  Minecraft/MineOS/               docker-compose.yml (+ .env.example)
+  Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
+  Satisfactory/Servers-Chef/      server01-docker-compose.yml
   Subnautica-Nitrox/Servers-Phil/ server01-docker-compose.yml
+  ProjectZomboid/Server-01/       docker-compose.yml
+  _archive/Barotrauma-Phil/
 Tools/
-  audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  Traefik/
+  audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)
+Infra/portainer/                  (CLI, pas via Portainer)
+scripts/                          sauvegardes, migration, aide ; cloné dans /opt/docker-files sur diaspola
+MIGRATION.md  README.md  renovate.json
 ```
 
 Ports Satisfactory : Mario 7901-7909, JC 7911-7919, Chef 7921-7929, Enfants 7931-7939

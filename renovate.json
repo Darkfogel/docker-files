@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests"],
+  "enabledManagers": ["docker-compose"],
+  "schedule": ["before 6am on monday"],
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Serveurs de jeu : aucune mise à jour sans approbation manuelle (un monde peut casser)",
+      "matchFileNames": ["Games/**"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

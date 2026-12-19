@@ -1,0 +1,71 @@
+# Stack Portainer : unifi   (cible : diaspola ; actuellement stack `unifi_controller_stack` sur pogrom)
+# Reprend la structure observée sur pogrom (contrôleur + MongoDB 3.6 + conteneur de logs).
+# Données : NOUVEAUX volumes, alimentés par une restauration de sauvegarde .unf (MIGRATION.md §6).
+# UNIFI_TAG est OBLIGATOIRE : mettre la version EXACTE du contrôleur actuel, sans la changer pendant la migration.
+# Prérequis : port 8080 libre sur l'hôte (qBittorrent : QBT_WEBUI_PORT=8081) et réseau `proxy`.
+# À VÉRIFIER : les variables DB_URI / STATDB_URI doivent correspondre à celles de la stack actuelle.
+services:
+  mongo:
+    image: mongo:3.6   # ancienne, mais c'est la version de l'installation actuelle : ne pas changer pendant la migration
+    restart: unless-stopped
+    volumes:
+      - db:/data/db
+      - dbcfg:/data/configdb
+    networks:
+      - unifi
+
+  controller:
+    image: jacobalberty/unifi:${UNIFI_TAG:?Renseigner UNIFI_TAG avec la version actuelle du contrôleur}
+    init: true
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "3478:3478/udp"     # STUN
+      - "10001:10001/udp"   # découverte des équipements
+      - "8080:8080/tcp"     # inform : communication des équipements
+      - "8443:8443/tcp"     # interface web
+      - "8843:8843/tcp"
+      - "8880:8880/tcp"
+      - "6789:6789/tcp"
+    environment:
+      TZ: ${TZ:-America/Toronto}
+      DB_URI: mongodb://mongo/unifi
+      STATDB_URI: mongodb://mongo/unifi_stat
+      UNIFI_DB_NAME: unifi
+    volumes:
+      - dir:/unifi
+      - data:/unifi/data
+      - log:/unifi/log
+      - cert:/unifi/cert
+      - init:/unifi/init.d
+      - run:/var/run/unifi
+      - backup:/unifi/data/backup
+    networks:
+      - unifi
+      - proxy
+
+  logs:
+    image: bash
+    restart: unless-stopped
+    depends_on:
+      - controller
+    command: bash -c 'tail -F /unifi/log/*.log'
+    volumes:
+      - log:/unifi/log
+
+volumes:
+  db:
+  dbcfg:
+  dir:
+  data:
+  log:
+  cert:
+  init:
+  run:
+  backup:
+
+networks:
+  unifi:
+  proxy:
+    external: true
