@@ -70,9 +70,9 @@ Pour chaque stack :
 2. Dans Portainer, ouvrir la stack actuelle et **copier son contenu (éditeur + variables)** dans un bloc-notes.
    Reporter dans le `docker-compose.yml` du dépôt le bloc `environment:` (secrets en `${VARIABLE}`), puis pousser.
 3. Déployer la version du dépôt :
-   - **Stack déjà déployée depuis Git** (Satisfactory ×4, minecraft-ben-01, subnautica-phil, audiobookshelf-01,
+   - **Stack déjà déployée depuis Git** (Satisfactory Chef, Enfants, JC, minecraft-ben-01, subnautica-phil, audiobookshelf-01,
      porkbun-ddns) : **bascule sur place** vers `main` (§11, étape G3). Pas de suppression de stack.
-   - **Autres stacks** (zomboid, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
+   - **Autres stacks** (satisfactory-mario, zomboid, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
      suppression de volumes** (si l'option apparaît), puis vérifier : `docker volume ls | grep <nom>` doit toujours
      lister les volumes. Créer ensuite la stack depuis le dépôt (voir README), avec le **même nom**, référence
      `refs/heads/main`.
@@ -249,7 +249,8 @@ comme sauvegarde quotidienne.
 
 ## 11. Bascule Git : de `feature/infra-traefik-ddns` vers `main`
 
-Aujourd'hui, les stacks déployées depuis Git suivent (probablement) la branche de test `feature/infra-traefik-ddns`.
+Aujourd'hui, les stacks déployées depuis Git suivent `satisfactory-poc` (Satisfactory Chef, Enfants, JC, vérifié) ou
+probablement `feature/infra-traefik-ddns` (les autres, à vérifier).
 Cible : **toutes les stacks suivent `refs/heads/main`**, et des **tags** servent de points de retour.
 
 ### Pourquoi `main` plutôt qu'un tag comme référence
@@ -273,7 +274,7 @@ GitOps (*Automatic updates*) : activé seulement pour `porkbun-ddns` et `audiobo
 ou non, *Repository reference*, *Compose path*, GitOps actif ou non, variables d'environnement. Corriger le
 tableau du §11 « État par stack » ci-dessous si la réalité diffère.
 
-**G1. Geler l'ancienne branche.** Ne plus commiter sur `feature/infra-traefik-ddns` (elle reste l'état déployé).
+**G1. Geler les anciennes branches.** Ne plus commiter sur `satisfactory-poc` ni `feature/infra-traefik-ddns` (état déployé).
 Poser un tag sur cet état, pour pouvoir y revenir même après suppression de la branche :
 ```bash
 git tag -a pre-migration-2026-12 ac4a596 -m "État déployé avant la bascule vers main"
@@ -292,7 +293,8 @@ Valeurs factices pour les variables obligatoires : seule la syntaxe est testée,
 
 **G3. Basculer une stack Git sur place** (une à la fois, dans l'ordre du §3, serveurs de jeu hors des heures de jeu) :
 1. Prérequis de la stack remplis (volumes `external` existants, variables saisies : voir « Cas particuliers » du §3).
-2. Portainer → *Stacks* → la stack → section Git : *Repository reference* = `refs/heads/main`.
+2. Portainer → *Stacks* → la stack → section Git : *Repository reference* = `refs/heads/main` (au lieu de
+   `refs/heads/satisfactory-poc` ou `refs/heads/feature/infra-traefik-ddns`).
    **Laisser *Re-pull image* décoché** pour les jeux : sinon `:latest` peut changer la version du serveur en même
    temps que la bascule (deux changements à la fois).
 3. *Pull and redeploy*. Le compose de `main` remplace l'ancien : les conteneurs sont recréés avec les mêmes volumes.
@@ -322,10 +324,10 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 
 | Stack | Fichier dans `main` | Déployée depuis Git ? | Bascule |
 |---|---|---|---|
-| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
-| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
-| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
-| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, **déjà sur `main` (GitOps auto)** | fait le 2026-12-19 ; désactiver GitOps |
+| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | non (éditeur web, `/data/compose/37`) | recréer depuis Git (G4), même nom |
+| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; `satisfactory-1.2` ajouté hors Git : vérifier ses variables avant |
+| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
+| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | oui (supposé) | G3 après lecture des logs |
 | subnautica-phil | `Games/Subnautica-Nitrox/Servers-Phil/server01-docker-compose.yml` | oui (supposé) | G3 |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui (supposé) | G3 |

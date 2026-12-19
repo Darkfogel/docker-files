@@ -52,12 +52,15 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 - `main` : branche de référence. Le 2026-12-19, `feature/infra-traefik-ddns` (branche de test qui servait au
   déploiement) y a été fusionnée en fast-forward ; `satisfactory-poc` y était déjà incluse.
-- **Constaté le 2026-12-19** : à la fusion de la PR #2 dans `main`, les 4 stacks Satisfactory (dossiers 32, 37, 39, 41)
-  ont été **redéployées automatiquement** : elles suivent donc `main` avec GitOps actif (à désactiver pour les jeux).
-  subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 n'ont pas bougé : branche ou GitOps à
-  vérifier dans Portainer. arch-qbittorrent (`/data/compose/87`, sans sous-dossier) vient de l'éditeur web, pas de Git.
-  **Toute fusion dans `main` peut redéployer des stacks** : fusionner hors des heures de jeu. Tant que l'inventaire
-  n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
+- **Inventaire Portainer (2026-12-19)** : satisfactory-chef-01, -enfants-01 et -jc-01 suivent `refs/heads/satisfactory-poc`
+  (même contenu que l'ancien état, sans `satisfactory-1.2`) ; satisfactory-mario n'est pas liée à Git (éditeur web,
+  `/data/compose/37`). Le conteneur `satisfactory-1.2` porte l'étiquette de la stack Chef mais n'est dans aucun compose
+  de `satisfactory-poc` : ajouté hors Git. La fusion de la PR #2 n'a rien redéployé : les redémarrages Satisfactory du
+  2026-12-19 venaient d'ailleurs (Zomboid, hors stack, a redémarré en même temps) et la panne DNS les a bloqués.
+  Autres stacks (subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01) : référence à relever.
+  arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
+  **Ne supprimer ni `satisfactory-poc` ni `feature/infra-traefik-ddns`** avant la bascule de toutes les stacks. Tant que
+  l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
