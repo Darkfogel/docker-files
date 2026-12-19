@@ -54,8 +54,8 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
    # pogrom
    ls -la /data/compose/11/backup
    ```
-8. Avant de déployer, vérifier que les compose se lisent : `/opt/docker-files/scripts/validate-compose.sh`
-   (le plugin `docker compose` n'est pas installé sur Photon OS : le script passe par l'image `docker:cli`).
+8. Avant de déployer, vérifier que les compose se lisent : la commande du §11 G2
+   (le plugin `docker compose` n'est pas installé sur Photon OS : elle passe par l'image `docker:cli`).
 
 ## 3. Phase 1 — Stacks sans migration de données (diaspola)
 
@@ -282,13 +282,13 @@ git push origin pre-migration-2026-12
 
 **G2. Préparer `main`.** Fusionner la branche de préparation dans `main` par pull request, après avoir validé chaque
 compose sur diaspola :
+Une seule commande sur diaspola, sans git (le dépôt est public ; le plugin Compose n'est pas installé sur Photon OS,
+la validation tourne dans l'image `docker:cli`). Remplacer `<branche>` (ex. `main`) :
 ```bash
-git clone -b <branche> https://github.com/Darkfogel/docker-files.git /opt/docker-files   # tdnf install git si absent
-/opt/docker-files/scripts/validate-compose.sh
+docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e MINEOS_IP=192.168.0.250 -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
 ```
-Le script tourne dans l'image `docker:cli` (le plugin Compose n'est pas installé sur Photon OS) et fournit des
-valeurs factices aux variables obligatoires : toute ligne « ERREUR » est à corriger avant le merge. Il ne vérifie pas
-l'existence des volumes `external`.
+Valeurs factices pour les variables obligatoires : seule la syntaxe est testée, pas l'existence des volumes
+`external`. Validé le 2026-12-19 sur `chore/centralisation-homelab` : 15 fichiers OK.
 
 **G3. Basculer une stack Git sur place** (une à la fois, dans l'ordre du §3, serveurs de jeu hors des heures de jeu) :
 1. Prérequis de la stack remplis (volumes `external` existants, variables saisies : voir « Cas particuliers » du §3).
