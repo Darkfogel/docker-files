@@ -61,8 +61,7 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
   avec des données vides. Les volumes à créer le sont *avant* le déploiement (MIGRATION.md).
 - **Pas de chemins relatifs** (`./data`) : ils dépendent de l'identifiant de stack Portainer, qui change quand une
   stack est supprimée puis recréée.
-- **Secrets** : jamais dans Git. `${VARIABLE}` dans le compose, valeurs dans Portainer (*Environment variables*),
-  modèle dans le `.env.example` du dossier. `*.env` et `secrets.env` sont ignorés par Git.
+- **Secrets** : jamais dans Git. Voir « Gestion des secrets » ci-dessous.
 - **Images** : `latest` aujourd'hui, à épingler par digest avec `scripts/running-digests.sh`. Renovate propose ensuite
   les mises à jour en pull requests (serveurs de jeu : approbation manuelle).
 - **Redémarrage** : `unless-stopped` partout (sauf exception documentée dans le fichier).
@@ -72,10 +71,47 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
   après chaque vague validée.
 - Valider avant de pousser : la commande de MIGRATION.md §11 G2 (une ligne, sur diaspola, via l'image `docker:cli`).
 
+## Gestion des secrets
+
+| Où | Quoi | Rôle |
+|---|---|---|
+| **KeePass** (KeePassXC) | les valeurs | source de vérité |
+| **Portainer** (*Environment variables* de la stack) | les valeurs | copie de travail, saisie une fois |
+| **Git** | les noms seulement (`.env.example`, `${VARIABLE}` dans le compose) | documentation |
+
+**Une entrée KeePass par stack** (ex. « Docker / porkbun-ddns ») :
+- un attribut personnalisé **protégé** par variable, au nom exact du compose (`APIKEY`, `SECRETAPIKEY`…) : valeur
+  masquée, copiable seule ;
+- un attribut protégé **`Environment`** contenant le bloc complet au format `.env`, prêt à coller :
+  ```
+  APIKEY=pk1_...
+  SECRETAPIKEY=sk1_...
+  ```
+- dans les notes : où la clé a été générée (ex. « porkbun.com → Account → API Access ») et sa date.
+
+Pas dans le champ *Notes* (non masqué), pas en pièce jointe `.env` (redevient un fichier en clair dès qu'on l'ouvre).
+
+**Saisie dans Portainer** : *Environment variables* → *Advanced mode* → coller le contenu de `Environment`. Les valeurs
+sont conservées par Portainer et réutilisées à chaque *Pull and redeploy* : rien à ressaisir.
+
+Règles :
+- **Aucun fichier de secrets sur disque** : pas de `.env` ni de `secrets.env` dans le dépôt local (Git les ignore,
+  mais ils restent en clair) ; pas de « Load variables from .env file » dans Portainer.
+- **Les variables d'environnement ne sont pas secrètes sur l'hôte** : visibles avec `docker inspect` par quiconque
+  administre Docker ou Portainer. Acceptable pour un homelab à un seul administrateur.
+- **La sauvegarde Portainer contient les secrets en clair** : la stocker comme une donnée sensible (MIGRATION.md §9).
+- **Copie du coffre `.kdbx`** hors de diaspola et hors du NAS.
+- **Rotation** : en cas de doute (clé copiée en clair, collée dans un log…), régénérer chez le fournisseur, mettre à
+  jour KeePass puis Portainer, *Pull and redeploy*. Limiter les droits des clés (Porkbun : accès API activé pour
+  `zetegenia.ca` seulement).
+- Pas de Docker `secrets:` sans Swarm (simple fichier en clair sur l'hôte). Piste future si besoin : SOPS + age
+  (secrets chiffrés dans Git).
+
 ## Déployer une stack (Portainer → Stacks → Add stack → Repository)
 
 1. Name : la colonne « Stack » ci-dessus.
 2. Repository URL / authentification : ce dépôt ; reference : `refs/heads/main`.
 3. Compose path : la colonne « Compose path ».
-4. Environment variables : celles du `.env.example` et les secrets.
+4. Environment variables : *Advanced mode*, coller l'attribut `Environment` de l'entrée KeePass de la stack
+   (noms attendus : `.env.example` du dossier).
 5. *GitOps updates* : seulement pour `porkbun-ddns` et `audiobookshelf-01` (pas pour les jeux, Pi-hole, NPM, UniFi).

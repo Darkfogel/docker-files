@@ -36,6 +36,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
    démarrer à vide. **Pas de chemins relatifs** (`./data`) : ils dépendent de l'ID de stack Portainer.
 4. **Secrets hors de Git** : `${VARIABLE}` dans les compose, valeurs saisies dans Portainer, `.env.example` versionné.
    Le `.gitignore` bloque `*.env`, `.env*` (sauf `.env.example`), `secrets/`, `acme.json`, `*.key`, `*.pem`.
+   Source de vérité : **KeePass**, une entrée par stack avec un attribut protégé `Environment` (bloc `NOM=valeur`)
+   collé dans Portainer (*Advanced mode*). Aucun fichier de secrets sur disque. Détails : README « Gestion des secrets ».
 5. **Images épinglées par digest** (`scripts/running-digests.sh`), mises à jour proposées par Renovate ; serveurs
    de jeu : approbation manuelle.
 6. **Port 8080** : qBittorrent (via Gluetun) passe à `QBT_WEBUI_PORT=8081` avant de déployer UniFi, qui en a besoin.
