@@ -65,7 +65,7 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
 - **Images** : `latest` aujourd'hui, à épingler par digest avec `scripts/running-digests.sh`. Renovate propose ensuite
   les mises à jour en pull requests (serveurs de jeu : approbation manuelle).
 - **Redémarrage** : `unless-stopped` partout (sauf exception documentée dans le fichier).
-- **Réseau partagé** `proxy` (NPM ↔ services web) : `scripts/00-create-networks.sh`.
+- **Réseau partagé** `proxy` (NPM ↔ services web) : créé sur diaspola le 2026-12-19 (`scripts/00-create-networks.sh`).
 - **Archives** : `_archive/` = stacks retirées, gardées pour référence.
 - **Git** : `main` = ce qui est déployé. Travail sur une branche, merge par pull request, tag `deploy-AAAA-MM-JJ`
   après chaque vague validée.

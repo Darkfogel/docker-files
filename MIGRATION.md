@@ -332,7 +332,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`50372fd`) | G3 après lecture des logs |
 | subnautica-phil | `Games/Subnautica-Nitrox/Servers-Phil/server01-docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`4d07209`) | G3 |
-| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`17e84e2`) | G3 |
+| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
