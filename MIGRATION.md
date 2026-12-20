@@ -171,8 +171,17 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 Taille d'un volume avant de décider, puis archive de sécurité :
 ```bash
 docker run --rm -v <volume>:/v:ro alpine du -sh /v
-scripts/volume-tar.sh export <volume> /var/lib/docker/volumes/DS920-Sources/_data/archives/<volume>.tgz
+scripts/volume-tar.sh export <volume> /var/lib/docker/volumes/DS920-Sources/_data/docker/archives/<volume>-AAAA-MM-JJ.tgz
 ```
+Sans le dépôt sur l'hôte (pas de git, pas de `tar` sur Photon OS), tout se fait dans un conteneur `alpine` :
+```bash
+A=/var/lib/docker/volumes/DS920-Sources/_data/docker/archives; mkdir -p $A
+docker run --rm -v <volume>:/v:ro -v $A:/o alpine tar czf /o/<nom>-AAAA-MM-JJ.tgz -C /v .
+# vérifier (intégrité + nombre de fichiers)
+docker run --rm -v $A:/o:ro alpine sh -c 'for f in /o/*.tgz; do gzip -t "$f" && echo "OK $f : $(tar tzf "$f" | wc -l) fichiers" || echo "ERREUR $f"; done'
+```
+**Piège** : le partage SMB du NAS ignore la casse. Deux volumes qui ne diffèrent que par une majuscule
+(`minecraft-Ben-01` / `minecraft-ben-01`) doivent recevoir des noms d'archive distincts, sinon le second écrase le premier.
 Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archive et attendu quelques semaines.
 
 ## 9. Sauvegardes récurrentes
