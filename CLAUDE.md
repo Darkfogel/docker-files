@@ -118,7 +118,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 6 volumes à hash sur diaspola,
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
-   volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
+   volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
 6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
 
 ## Points d'attention dans les compose

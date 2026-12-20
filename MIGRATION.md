@@ -162,6 +162,7 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 |---|---|---|
 | `azerothcore-wotlk-01_ac-client-data`, `_ac-database` | diaspola | reste d'un serveur supprimé : archiver puis supprimer, ou garder |
 | `archqbittorrent-vpn`, `archqbittorrent-vpn-02` | diaspola | non montés par un conteneur actif |
+| `satisfactory-mario-05` | diaspola | test SatisfactoryPlus retiré du compose Mario le 2026-12-19 : exporter puis supprimer |
 | `minecraft-01`, `minecraft-ben-01` | diaspola | anciens conteneurs arrêtés ; comparer avec `minecraft-Ben-01` (B majuscule, celui de la stack) |
 | `barotrauma-phil-01` | diaspola | serveur arrêté depuis 14 mois : exporter |
 | 6 volumes à nom de hash | diaspola | `docker volume ls -f dangling=true` |
