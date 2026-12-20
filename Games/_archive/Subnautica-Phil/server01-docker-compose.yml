@@ -1,3 +1,5 @@
+# ARCHIVE : stack retirée le 2026-12-19 (décision de l'utilisateur). Ne pas déployer.
+# Volumes conservés 2 à 3 semaines puis supprimés après archive .tgz (MIGRATION.md §8).
 # Stack Portainer : subnautica-phil   (VM diaspola)
 # Données : volumes existants (aucune migration).
 services:

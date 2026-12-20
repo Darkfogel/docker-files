@@ -49,6 +49,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
    GitOps auto seulement pour porkbun-ddns et audiobookshelf-01. Plan de bascule : MIGRATION.md §11.
 9. **Chemins des compose déjà déployés conservés** (`servers-docker-compose.yml`, etc.) pour permettre la bascule
    sur place ; les nouvelles stacks utilisent `docker-compose.yml`.
+10. **Minecraft Ben et Subnautica Phil retirés** (décision du 2026-12-19) : compose déplacés dans `Games/_archive/`,
+    stacks à supprimer dans Portainer après archive des volumes, volumes gardés 2 à 3 semaines (MIGRATION.md §8).
 
 ## Git et déploiement
 
@@ -133,8 +135,6 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; conteneur actuel à retirer (sans volume) avant la bascule |
-| `Games/Minecraft/Servers-Ben` | pas de `restart:` volontairement tant que l'arrêt 255 n'est pas compris |
-| `Games/Subnautica-Nitrox` | `TZ` passé de `Etc/GMT-5` (= UTC+5) à `America/Toronto` |
 | Tous | images `:latest`, pas encore épinglées par digest |
 
 ## Problèmes ouverts (non résolus)
@@ -143,8 +143,6 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
   `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
-- **`minecraft-ben-01-minecraft-Ben-01-1`** s'est arrêté avec le code 255 il y a ~2 mois : lire les logs avant de le
-  redéployer. Deux volumes existent (`minecraft-Ben-01` utilisé par la stack, `minecraft-ben-01` ancien) : comparer.
 - **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
   ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
   « Inform Host ».
@@ -187,13 +185,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 ```
 Games/
-  Minecraft/Servers-Ben/          server-01-docker-compose.yml
   Minecraft/MineOS/               docker-compose.yml (+ .env.example)
   Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
-  Subnautica-Nitrox/Servers-Phil/ server01-docker-compose.yml
   ProjectZomboid/Server-01/       docker-compose.yml
-  _archive/Barotrauma-Phil/
+  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil (retirées, ne pas déployer)
 Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)

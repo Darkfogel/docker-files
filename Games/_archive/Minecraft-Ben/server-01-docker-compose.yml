@@ -1,3 +1,5 @@
+# ARCHIVE : stack retirée le 2026-12-19 (décision de l'utilisateur). Ne pas déployer.
+# Volumes conservés 2 à 3 semaines puis supprimés après archive .tgz (MIGRATION.md §8).
 # Stack Portainer : minecraft-ben-01   (VM diaspola)
 # ATTENTION : ce serveur s'est arrêté avec le code 255 (il y a ~2 mois). Lire les logs avant de le redéployer :
 #   docker logs minecraft-ben-01-minecraft-Ben-01-1 --tail 50
