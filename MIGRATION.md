@@ -340,8 +340,8 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; retirer d'abord le conteneur `satisfactory-1.2` (§3) |
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
-| minecraft-ben-01 | `Games/_archive/Minecraft-Ben/` | oui, `feature/infra-traefik-ddns` (`50372fd`) | **retirée** (décision 2026-12-19) : archive puis suppression de la stack (§8) |
-| subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée** (décision 2026-12-19) : archive puis suppression de la stack (§8) |
+| minecraft-ben-01 | `Games/_archive/Minecraft-Ben/` | oui, `feature/infra-traefik-ddns` (`50372fd`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
+| subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
