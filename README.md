@@ -68,6 +68,19 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
   après chaque vague validée.
 - Valider avant de pousser : la commande de MIGRATION.md §11 G2 (une ligne, sur diaspola, via l'image `docker:cli`).
 
+## Accès de Claude Code à diaspola (lecture seule)
+
+Claude Code lit l'état de diaspola par SSH avec une clé dédiée, bridée **côté serveur** :
+
+- Poste : clé `~/.ssh/claude_diaspola_ro`, alias `diaspola-ro` dans `~/.ssh/config` ; autorisé sans confirmation
+  dans `.claude/settings.local.json` (non versionné) : `Bash(ssh diaspola-ro:*)`.
+- diaspola : `/usr/local/bin/claude-ro` (= [scripts/claude-ro.sh](scripts/claude-ro.sh)), imposé par
+  `command="/usr/local/bin/claude-ro",restrict` dans `/root/.ssh/authorized_keys`. Liste blanche de commandes en
+  lecture, exécution sans shell, secrets masqués dans la sortie, journal : `journalctl -t claude-ro`.
+- **Toute écriture** (déployer, déplacer, supprimer, modifier) : Claude donne la commande, l'utilisateur l'exécute
+  lui-même dans PuTTY.
+- Révoquer : supprimer la ligne `claude-ro@…` de `/root/.ssh/authorized_keys`.
+
 ## Gestion des secrets
 
 | Où | Quoi | Rôle |
