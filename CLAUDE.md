@@ -117,14 +117,19 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   Correctif : `systemctl enable --now systemd-resolved`. Vérifier après chaque mise à jour et redémarrage :
   `systemctl is-active systemd-resolved` et
   `docker run --rm --network <stack>_default busybox nslookup steamcdn-a.akamaihd.net`.
+- **Conteneurs anciens sur `bridge` restés en `nameserver 127.0.0.53`** (zomboid01, constaté le 2026-12-20) : leur
+  `/etc/resolv.conf` garde le stub de l'hôte, injoignable depuis le conteneur, et **Docker le réécrit à chaque
+  démarrage** (le corriger à la main via `docker exec` ne tient pas). Un conteneur neuf sur `bridge` reçoit 8.8.8.8 et
+  marche. Correctif : recréer le conteneur (idéalement en stack, DNS interne `127.0.0.11`). Contrôle :
+  `docker exec <c> sh -c 'cat /etc/resolv.conf; getent hosts steamcdn-a.akamaihd.net || echo DNS-KO'`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, zomboid, mineos,
-   pihole, satisfactory-1.2). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, mineos,
+   pihole ; zomboid fait le 2026-12-20, image épinglée par digest). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
