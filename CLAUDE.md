@@ -4,6 +4,14 @@ Ce dépôt (`docker-files`) est **la source de vérité unique** de toutes les s
 Il résume des semaines de travail préalable (projet Claude « HomeLab - Docker »). Réponds en français.
 Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisateur.
 
+## Échéances (à signaler à l'utilisateur dès le début d'une session après la date)
+
+| Au plus tôt | Action | Préalable |
+|---|---|---|
+| **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil supprimées dans Portainer ; archives `.tgz` présentes et lisibles dans `DS920-Sources/archives/` (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
+
+Après chaque action faite : la retirer de ce tableau.
+
 ## Infrastructure
 
 - Hôte ESXi 7.0 (fin de support depuis oct. 2025 ; migration vers 8.0 à prévoir à terme).
