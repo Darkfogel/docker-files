@@ -129,7 +129,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
-| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) repris de l'audit, variables déduites des ports : à confirmer |
+| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; conteneur actuel à retirer (sans volume) avant la bascule |
 | `Games/Minecraft/Servers-Ben` | pas de `restart:` volontairement tant que l'arrêt 255 n'est pas compris |
 | `Games/Subnautica-Nitrox` | `TZ` passé de `Etc/GMT-5` (= UTC+5) à `America/Toronto` |
 | Tous | images `:latest`, pas encore épinglées par digest |

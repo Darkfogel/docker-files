@@ -88,11 +88,10 @@ Cas particuliers :
 - **Zomboid** n'avait pas de projet Compose : le conteneur est recréé, les volumes sont conservés.
 - **Minecraft Ben** : ne pas redéployer avant d'avoir lu les logs de l'arrêt (code 255).
 - **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
-- **Satisfactory Chef** : le compose déclare `satisfactory-1.2` (vu dans l'audit, absent de l'ancien compose).
-  Avant la bascule, vérifier à quelle stack il appartient :
-  `docker inspect satisfactory-1.2 --format '{{index .Config.Labels "com.docker.compose.project"}}'`.
-  S'il appartient à une autre stack ou à aucune, la bascule échouera (nom de conteneur déjà pris) : le retirer
-  du compose ou supprimer d'abord l'ancien conteneur (volume conservé).
+- **Satisfactory Chef** : le conteneur `satisfactory-1.2` existant est rattaché par Compose au service
+  `satisfactory-chef-01` (double créé le 2026-03-18 hors Git). Juste avant la bascule, le retirer SANS son volume :
+  `docker stop satisfactory-1.2 && docker rm satisfactory-1.2` (jamais `-v`), puis `docker volume ls | grep 1.2`.
+  La bascule le recrée depuis son propre service, sur le même volume, avec `STEAMBETA=true` (branche expérimentale).
 - **audiobookshelf-01** : vérifier les noms réels des volumes (`docker volume ls | grep audiobooks`).
 - **porkbun-ddns** : saisir `APIKEY` et `SECRETAPIKEY` dans les variables de la stack AVANT la bascule.
 
@@ -326,7 +325,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | Stack | Fichier dans `main` | Déployée depuis Git ? | Bascule |
 |---|---|---|---|
 | satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | non (éditeur web, `/data/compose/37`) | recréer depuis Git (G4), même nom |
-| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; `satisfactory-1.2` ajouté hors Git : vérifier ses variables avant |
+| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; retirer d'abord le conteneur `satisfactory-1.2` (§3) |
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | oui (supposé) | G3 après lecture des logs |

@@ -56,12 +56,18 @@ services:
     volumes:
       - satisfactory-chef-02:/config
 
-  # TODO à confirmer : vu dans l'audit du 2026-12-17 (conteneur `satisfactory-1.2`, ports 7951/8951,
-  # volume `satisfactory-1.2`) mais absent de l'ancien compose : ajouté dans l'éditeur Portainer ?
-  # Variables ci-dessous DÉDUITES des ports : vérifier avec `scripts/dump-env.sh satisfactory-1.2`.
+  # Repris du conteneur existant (docker inspect du 2026-12-19) : créé le 2026-03-18 depuis une version modifiée
+  # du compose sur l'hôte, comme double du service satisfactory-chef-01 (mêmes étiquettes Compose).
+  # AVANT de déployer ce fichier : arrêter et supprimer le conteneur `satisfactory-1.2` (PAS le volume), sinon
+  # Compose le considère comme un second conteneur du service satisfactory-chef-01 (MIGRATION.md §3).
+  # STEAMBETA=true : branche EXPÉRIMENTALE de Satisfactory. Ne pas repasser à false (partie créée en expérimental).
   satisfactory-1.2:
     <<: *satisfactory
     container_name: satisfactory-1.2
+    hostname: satisfactory-1-2
+    labels:
+      - "description=Satisfactory 1.2 (branche expérimentale)"
+      - "date=2026-03"
     ports:
       - "7951:7951/tcp"
       - "7951:7951/udp"
@@ -69,6 +75,7 @@ services:
     environment:
       <<: *satisfactory-env
       SERVERGAMEPORT: "7951"
+      STEAMBETA: "true"
       SERVERMESSAGINGPORT: "8951"
     volumes:
       - satisfactory-1.2:/config
