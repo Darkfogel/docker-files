@@ -57,7 +57,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `/data/compose/37`). Le conteneur `satisfactory-1.2` porte l'étiquette de la stack Chef mais n'est dans aucun compose
   de `satisfactory-poc` : ajouté hors Git. La fusion de la PR #2 n'a rien redéployé : les redémarrages Satisfactory du
   2026-12-19 venaient d'ailleurs (Zomboid, hors stack, a redémarré en même temps) et la panne DNS les a bloqués.
-  Autres stacks (subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01) : référence à relever.
+  subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 suivent `feature/infra-traefik-ddns`
+  (contenu déployé = tête de la branche = tag `pre-migration-2026-12`).
   arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
   **Ne supprimer ni `satisfactory-poc` ni `feature/infra-traefik-ddns`** avant la bascule de toutes les stacks. Tant que
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
@@ -116,7 +117,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
-5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 6 volumes à hash sur diaspola,
+5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
    volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
 6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
