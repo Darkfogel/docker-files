@@ -3,6 +3,8 @@
 # Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
 # Image robtme (pas wolveix) : vérifier que le dossier `saved` est au même endroit pour les sauvegardes
 #   (scripts/backup-targets.conf).
+# satisfactory-mario-05 (test SatisfactoryPlus 1.2, 2026-10) retiré le 2026-12-19 : volume conservé, à archiver
+#   puis supprimer comme les autres orphelins (MIGRATION.md §8).
 
 x-satisfactory: &satisfactory
   image: robtme/satisfactory-server:latest   # épingler (digest) : scripts/running-digests.sh
@@ -76,24 +78,6 @@ services:
     volumes:
       - satisfactory-mario-03:/config
 
-  satisfactory-mario-05:
-    <<: *satisfactory
-    container_name: satisfactory-mario-05
-    hostname: satisfactory-mario-05
-    labels:
-      - "description=SatisfactoryPlus 1.2"
-      - "date=2026-10"
-    ports:
-      - "7905:7905/tcp"
-      - "7905:7905/udp"
-      - "8905:8905/tcp"
-    environment:
-      <<: *satisfactory-env
-      SERVERGAMEPORT: "7905"
-      SERVERMESSAGINGPORT: "8905"
-    volumes:
-      - satisfactory-mario-05:/config
-
 volumes:
   satisfactory-mario-01:
     name: satisfactory-mario-01
@@ -103,7 +87,4 @@ volumes:
     external: true
   satisfactory-mario-03:
     name: satisfactory-mario-03
-    external: true
-  satisfactory-mario-05:
-    name: satisfactory-mario-05
     external: true

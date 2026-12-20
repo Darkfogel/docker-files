@@ -52,8 +52,15 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 - `main` : branche de référence. Le 2026-12-19, `feature/infra-traefik-ddns` (branche de test qui servait au
   déploiement) y a été fusionnée en fast-forward ; `satisfactory-poc` y était déjà incluse.
-- **Non vérifié** : quelle branche chaque stack Portainer suit (`main` ou `feature/infra-traefik-ddns`). Tant que ce
-  n'est pas vérifié, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
+- **Inventaire Portainer (2026-12-19)** : satisfactory-chef-01, -enfants-01 et -jc-01 suivent `refs/heads/satisfactory-poc`
+  (même contenu que l'ancien état, sans `satisfactory-1.2`) ; satisfactory-mario n'est pas liée à Git (éditeur web,
+  `/data/compose/37`). Le conteneur `satisfactory-1.2` porte l'étiquette de la stack Chef mais n'est dans aucun compose
+  de `satisfactory-poc` : ajouté hors Git. La fusion de la PR #2 n'a rien redéployé : les redémarrages Satisfactory du
+  2026-12-19 venaient d'ailleurs (Zomboid, hors stack, a redémarré en même temps) et la panne DNS les a bloqués.
+  Autres stacks (subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01) : référence à relever.
+  arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
+  **Ne supprimer ni `satisfactory-poc` ni `feature/infra-traefik-ddns`** avant la bascule de toutes les stacks. Tant que
+  l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
@@ -89,6 +96,14 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   disparaît avec tdnf 3.6.7. Sans snapshot, tdnf propose des versions plus récentes que celles prévues par la
   révision (ex. systemd 262.2 au lieu de 257.13) : lire la transaction avant de répondre `y`.
 - Le code retour 141 de `tdnf check-update | head` est sans gravité (SIGPIPE).
+- **`systemd-resolved` désactivé après la mise à jour** (constaté le 2026-12-19 sur diaspola) : `/etc/resolv.conf` est
+  un lien vers `../run/systemd/resolve/stub-resolv.conf`, qui pointait dans le vide. Symptômes : les conteneurs sur un
+  réseau de stack (DNS interne `127.0.0.11`) obtiennent `SERVFAIL` / « Temporary failure in name resolution »
+  (Steam « Connecting anonymously… Retrying », porkbun-ddns en boucle) ; le réseau `bridge` par défaut marche encore
+  (repli Docker sur 8.8.8.8), ce qui masque le problème. Les conteneurs déjà démarrés ne le voient qu'au redémarrage.
+  Correctif : `systemctl enable --now systemd-resolved`. Vérifier après chaque mise à jour et redémarrage :
+  `systemctl is-active systemd-resolved` et
+  `docker run --rm --network <stack>_default busybox nslookup steamcdn-a.akamaihd.net`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
@@ -103,7 +118,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 6 volumes à hash sur diaspola,
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
-   volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
+   volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
 6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
 
 ## Points d'attention dans les compose
@@ -114,17 +129,16 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
-| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) repris de l'audit, variables déduites des ports : à confirmer |
+| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; conteneur actuel à retirer (sans volume) avant la bascule |
 | `Games/Minecraft/Servers-Ben` | pas de `restart:` volontairement tant que l'arrêt 255 n'est pas compris |
 | `Games/Subnautica-Nitrox` | `TZ` passé de `Etc/GMT-5` (= UTC+5) à `America/Toronto` |
 | Tous | images `:latest`, pas encore épinglées par digest |
 
 ## Problèmes ouverts (non résolus)
 
-- **`porkbun-ddns` est en boucle de redémarrage** (`Restarting (1)`), alors qu'il tournait au premier audit. Lire
-  `docker logs porkbun-ddns --tail 30` avant de redéployer. **Piste** : le commit `800ecee` a retiré `APIKEY` et
-  `SECRETAPIKEY` du compose ; une variable de stack Portainer n'arrive dans le conteneur que si le compose la
-  référence (`${APIKEY}`). Corrigé sur `chore/centralisation-homelab`, à confirmer par les logs.
+- **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
+  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte ; stack à recréer avec la nouvelle image
+  (décision de l'utilisateur), `APIKEY` / `SECRETAPIKEY` en variables Portainer.
 - **`minecraft-ben-01-minecraft-Ben-01-1`** s'est arrêté avec le code 255 il y a ~2 mois : lire les logs avant de le
   redéployer. Deux volumes existent (`minecraft-Ben-01` utilisé par la stack, `minecraft-ben-01` ancien) : comparer.
 - **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
