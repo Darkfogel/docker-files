@@ -4,6 +4,14 @@ Ce dépôt (`docker-files`) est **la source de vérité unique** de toutes les s
 Il résume des semaines de travail préalable (projet Claude « HomeLab - Docker »). Réponds en français.
 Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisateur.
 
+## Échéances (à signaler à l'utilisateur dès le début d'une session après la date)
+
+| Au plus tôt | Action | Préalable |
+|---|---|---|
+| **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil supprimées dans Portainer ; archives `.tgz` présentes et lisibles dans `DS920-Sources/archives/` (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
+
+Après chaque action faite : la retirer de ce tableau.
+
 ## Infrastructure
 
 - Hôte ESXi 7.0 (fin de support depuis oct. 2025 ; migration vers 8.0 à prévoir à terme).
@@ -36,6 +44,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
    démarrer à vide. **Pas de chemins relatifs** (`./data`) : ils dépendent de l'ID de stack Portainer.
 4. **Secrets hors de Git** : `${VARIABLE}` dans les compose, valeurs saisies dans Portainer, `.env.example` versionné.
    Le `.gitignore` bloque `*.env`, `.env*` (sauf `.env.example`), `secrets/`, `acme.json`, `*.key`, `*.pem`.
+   Source de vérité : **KeePass**, une entrée par stack avec un attribut protégé `Environment` (bloc `NOM=valeur`)
+   collé dans Portainer (*Advanced mode*). Aucun fichier de secrets sur disque. Détails : README « Gestion des secrets ».
 5. **Images épinglées par digest** (`scripts/running-digests.sh`), mises à jour proposées par Renovate ; serveurs
    de jeu : approbation manuelle.
 6. **Port 8080** : qBittorrent (via Gluetun) passe à `QBT_WEBUI_PORT=8081` avant de déployer UniFi, qui en a besoin.
@@ -47,6 +57,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
    GitOps auto seulement pour porkbun-ddns et audiobookshelf-01. Plan de bascule : MIGRATION.md §11.
 9. **Chemins des compose déjà déployés conservés** (`servers-docker-compose.yml`, etc.) pour permettre la bascule
    sur place ; les nouvelles stacks utilisent `docker-compose.yml`.
+10. **Minecraft Ben et Subnautica Phil retirés** (décision du 2026-12-19) : compose déplacés dans `Games/_archive/`,
+    stacks à supprimer dans Portainer après archive des volumes, volumes gardés 2 à 3 semaines (MIGRATION.md §8).
 
 ## Git et déploiement
 
@@ -57,7 +69,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `/data/compose/37`). Le conteneur `satisfactory-1.2` porte l'étiquette de la stack Chef mais n'est dans aucun compose
   de `satisfactory-poc` : ajouté hors Git. La fusion de la PR #2 n'a rien redéployé : les redémarrages Satisfactory du
   2026-12-19 venaient d'ailleurs (Zomboid, hors stack, a redémarré en même temps) et la panne DNS les a bloqués.
-  Autres stacks (subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01) : référence à relever.
+  subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 suivent `feature/infra-traefik-ddns`
+  (contenu déployé = tête de la branche = tag `pre-migration-2026-12`).
   arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
   **Ne supprimer ni `satisfactory-poc` ni `feature/infra-traefik-ddns`** avant la bascule de toutes les stacks. Tant que
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
@@ -116,7 +129,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
-5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 6 volumes à hash sur diaspola,
+5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
    volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
 6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
@@ -130,17 +143,14 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; conteneur actuel à retirer (sans volume) avant la bascule |
-| `Games/Minecraft/Servers-Ben` | pas de `restart:` volontairement tant que l'arrêt 255 n'est pas compris |
-| `Games/Subnautica-Nitrox` | `TZ` passé de `Etc/GMT-5` (= UTC+5) à `America/Toronto` |
 | Tous | images `:latest`, pas encore épinglées par digest |
 
 ## Problèmes ouverts (non résolus)
 
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
-  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte ; stack à recréer avec la nouvelle image
-  (décision de l'utilisateur), `APIKEY` / `SECRETAPIKEY` en variables Portainer.
-- **`minecraft-ben-01-minecraft-Ben-01-1`** s'est arrêté avec le code 255 il y a ~2 mois : lire les logs avant de le
-  redéployer. Deux volumes existent (`minecraft-Ben-01` utilisé par la stack, `minecraft-ben-01` ancien) : comparer.
+  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
+  le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
+  `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
 - **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
   ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
   « Inform Host ».
@@ -183,13 +193,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 ```
 Games/
-  Minecraft/Servers-Ben/          server-01-docker-compose.yml
   Minecraft/MineOS/               docker-compose.yml (+ .env.example)
   Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
-  Subnautica-Nitrox/Servers-Phil/ server01-docker-compose.yml
   ProjectZomboid/Server-01/       docker-compose.yml
-  _archive/Barotrauma-Phil/
+  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil (retirées, ne pas déployer)
 Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)

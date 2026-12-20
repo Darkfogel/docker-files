@@ -60,7 +60,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 ## 3. Phase 1 — Stacks sans migration de données (diaspola)
 
 Ordre conseillé (du moins critique au plus critique) : `porkbun-ddns` (après avoir compris sa boucle de
-redémarrage), `audiobookshelf-01`, `zomboid`, `subnautica-phil`, `minecraft-ben-01`, `mineos`, puis les quatre
+redémarrage), `audiobookshelf-01`, `zomboid`, `mineos`, puis les quatre
 stacks Satisfactory (une à la fois, hors des heures de jeu).
 
 Pour chaque stack :
@@ -70,7 +70,7 @@ Pour chaque stack :
 2. Dans Portainer, ouvrir la stack actuelle et **copier son contenu (éditeur + variables)** dans un bloc-notes.
    Reporter dans le `docker-compose.yml` du dépôt le bloc `environment:` (secrets en `${VARIABLE}`), puis pousser.
 3. Déployer la version du dépôt :
-   - **Stack déjà déployée depuis Git** (Satisfactory Chef, Enfants, JC, minecraft-ben-01, subnautica-phil, audiobookshelf-01,
+   - **Stack déjà déployée depuis Git** (Satisfactory Chef, Enfants, JC, audiobookshelf-01,
      porkbun-ddns) : **bascule sur place** vers `main` (§11, étape G3). Pas de suppression de stack.
    - **Autres stacks** (satisfactory-mario, zomboid, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
      suppression de volumes** (si l'option apparaît), puis vérifier : `docker volume ls | grep <nom>` doit toujours
@@ -86,7 +86,7 @@ Pour chaque stack :
 
 Cas particuliers :
 - **Zomboid** n'avait pas de projet Compose : le conteneur est recréé, les volumes sont conservés.
-- **Minecraft Ben** : ne pas redéployer avant d'avoir lu les logs de l'arrêt (code 255).
+- **minecraft-ben-01 et subnautica-phil** : retirées le 2026-12-19 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
 - **Satisfactory Chef** : le conteneur `satisfactory-1.2` existant est rattaché par Compose au service
   `satisfactory-chef-01` (double créé le 2026-03-18 hors Git). Juste avant la bascule, le retirer SANS son volume :
@@ -162,9 +162,10 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 | `azerothcore-wotlk-01_ac-client-data`, `_ac-database` | diaspola | reste d'un serveur supprimé : archiver puis supprimer, ou garder |
 | `archqbittorrent-vpn`, `archqbittorrent-vpn-02` | diaspola | non montés par un conteneur actif |
 | `satisfactory-mario-05` | diaspola | test SatisfactoryPlus retiré du compose Mario le 2026-12-19 : exporter puis supprimer |
-| `minecraft-01`, `minecraft-ben-01` | diaspola | anciens conteneurs arrêtés ; comparer avec `minecraft-Ben-01` (B majuscule, celui de la stack) |
+| `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01` | diaspola | Minecraft Ben retiré le 2026-12-19 (+ deux anciens conteneurs arrêtés) : exporter les trois, puis supprimer |
+| `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` | diaspola | Subnautica Phil retiré le 2026-12-19 : exporter (config = monde ; gamefiles = installation du jeu copiée), puis supprimer |
 | `barotrauma-phil-01` | diaspola | serveur arrêté depuis 14 mois : exporter |
-| 6 volumes à nom de hash | diaspola | `docker volume ls -f dangling=true` |
+| 12 volumes à nom de hash (6 à l'audit du 2026-12-17) | diaspola | `docker volume ls -f dangling=true` ; dater avec `docker volume inspect -f '{{.CreatedAt}} {{.Name}}'` |
 | `unifi-controller_*` (8) et 3 hashs | pogrom | ancien déploiement : la stack active utilise `unifi_controller_stack_*` |
 
 Taille d'un volume avant de décider, puis archive de sécurité :
@@ -249,8 +250,10 @@ comme sauvegarde quotidienne.
 
 ## 11. Bascule Git : de `feature/infra-traefik-ddns` vers `main`
 
-Aujourd'hui, les stacks déployées depuis Git suivent `satisfactory-poc` (Satisfactory Chef, Enfants, JC, vérifié) ou
-probablement `feature/infra-traefik-ddns` (les autres, à vérifier).
+Inventaire du 2026-12-19 (vérifié dans Portainer) : Satisfactory Chef, Enfants et JC suivent `satisfactory-poc` ;
+subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns et minecraft-ben-01 suivent `feature/infra-traefik-ddns`.
+Pour chacune, le commit déployé a le même contenu que la tête de sa branche. La référence se change dans
+*Edit stack settings*, puis *Pull and redeploy*. État de GitOps (mise à jour auto) : non relevé.
 Cible : **toutes les stacks suivent `refs/heads/main`**, et des **tags** servent de points de retour.
 
 ### Pourquoi `main` plutôt qu'un tag comme référence
@@ -328,11 +331,11 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; retirer d'abord le conteneur `satisfactory-1.2` (§3) |
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
-| minecraft-ben-01 | `Games/Minecraft/Servers-Ben/server-01-docker-compose.yml` | oui (supposé) | G3 après lecture des logs |
-| subnautica-phil | `Games/Subnautica-Nitrox/Servers-Phil/server01-docker-compose.yml` | oui (supposé) | G3 |
-| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui (supposé) | G3 |
-| porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui (supposé) | G3 (en premier) |
-| pihole | `Tools/pihole/docker-compose.yml` | oui (`/data/compose/60`) | G3 **après** la copie vers `pihole_etc` (§4) |
+| minecraft-ben-01 | `Games/_archive/Minecraft-Ben/` | oui, `feature/infra-traefik-ddns` (`50372fd`) | **retirée** (décision 2026-12-19) : archive puis suppression de la stack (§8) |
+| subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée** (décision 2026-12-19) : archive puis suppression de la stack (§8) |
+| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
+| porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
+| pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | non (éditeur web, `/data/compose/87`) | nouveau fichier : recréer (§4) |
 | unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
