@@ -140,8 +140,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## Problèmes ouverts (non résolus)
 
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
-  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte ; stack à recréer avec la nouvelle image
-  (décision de l'utilisateur), `APIKEY` / `SECRETAPIKEY` en variables Portainer.
+  causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
+  le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
+  `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
 - **`minecraft-ben-01-minecraft-Ben-01-1`** s'est arrêté avec le code 255 il y a ~2 mois : lire les logs avant de le
   redéployer. Deux volumes existent (`minecraft-Ben-01` utilisé par la stack, `minecraft-ben-01` ancien) : comparer.
 - **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
