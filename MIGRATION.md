@@ -360,7 +360,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
-| arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | non (éditeur web, `/data/compose/87`) | nouveau fichier : recréer (§4) |
+| arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | oui (depuis le 2026-12-21) | **recréée depuis Git le 2026-12-21** (§4) ; `/data/compose/87` conservé |
 | unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
 | zomboid | `Games/_archive/ProjectZomboid/` | non (docker run) | **retiré le 2026-12-20** : conteneur supprimé sans ses volumes ; volumes à supprimer au plus tôt le 2027-01-10 |
 | mineos | `Games/_archive/MineOS/` | non (docker run) | **retiré le 2026-12-21** : conteneur supprimé sans son volume ; volume et réseau macvlan à supprimer au plus tôt le 2027-01-11 |
