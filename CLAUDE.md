@@ -39,8 +39,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## Décisions prises
 
 1. **Tout consolider sur diaspola** (NPM, UniFi, un seul Portainer). Shangrila et pogrom seront vidées puis
-   éteintes, conservées intactes 2 à 3 semaines. Alternative non retenue : 2 VMs (infra + jeux). Risque connu :
-   diaspola devient un point unique (Pi-hole inclus) ; planifier les redémarrages hors des heures d'usage.
+   éteintes, conservées intactes 2 à 3 semaines. Risque connu : diaspola devient un point unique (Pi-hole inclus) ;
+   planifier les redémarrages hors des heures d'usage.
+   **Révisé le 2026-12-21** : à terme, **deux hôtes Docker** (diaspola + pogrom, gardée ou remontée sous le même nom,
+   même configuration que diaspola) pour mettre à jour un hôte à la fois et basculer les stacks. D'abord la
+   consolidation sur diaspola ; le multi-hôte sera revu après (voir Projets futurs). D'ici là, garder les choix
+   compatibles : noms DNS `*.int.zenobia.ca` plutôt qu'IP, données en volumes nommés.
 2. **Git comme source de vérité** (ce dépôt), stacks déployées par Portainer (*Add stack → Repository*), nom de
    stack identique à celui d'aujourd'hui.
 3. **Volumes nommés, tous `external: true`** : un volume manquant doit faire échouer le déploiement, jamais
@@ -206,8 +210,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 - **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
   Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
 - **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01).
-- **Bascule automatique vers un 2e hôte Docker** (seulement si un 2e hôte existe) : 2 Pi-hole synchronisés
-  (nebula-sync) et 2 lignes `server=/int.zenobia.ca/…` dans l'USG, ou une IP flottante (keepalived/VRRP).
+- **Deuxième hôte Docker** (décision 1 révisée) : pogrom gardée ou remontée (Photon 5 neuve recommandée), même
+  config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
+  l'USG ; UniFi et NPM déplacés par copie de volumes (ou IP flottante keepalived/VRRP plus tard) ; script de
+  déplacement de volumes dans `scripts/` ; un seul Portainer, agent sur l'autre hôte. Limite : même ESXi.
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
 - **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
