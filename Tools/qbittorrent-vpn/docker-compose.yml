@@ -40,7 +40,7 @@ services:
       VPN_TYPE: openvpn
       OPENVPN_USER: ${OPENVPN_USER:?OPENVPN_USER manquant (KeePass)}
       OPENVPN_PASSWORD: ${OPENVPN_PASSWORD:?OPENVPN_PASSWORD manquant (KeePass)}
-      SERVER_REGIONS: ${VPN_REGION:-CA Toronto}
+      SERVER_REGIONS: ${VPN_REGION:-CA Montreal}   # sans accent (« CA Montréal » est refusé)
       VPN_PORT_FORWARDING: "on"
       PORT_FORWARD_ONLY: "on"
       UPDATER_PERIOD: "24h"   # rafraîchit la liste de serveurs (enregistrée dans /gluetun/servers.json)

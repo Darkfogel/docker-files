@@ -75,7 +75,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 suivent `feature/infra-traefik-ddns`
   (contenu déployé = tête de la branche = tag `pre-migration-2026-12`).
   arch-qbittorrent : **recréée depuis Git le 2026-12-21** (volumes `qbittorrent_config` et `gluetun_data`, interface sur 8081,
-  VPN PIA par Toronto, port redirigé transmis à qBittorrent). Ancien dossier `/data/compose/87` conservé, à supprimer
+  VPN PIA par Montréal (`VPN_REGION=CA Montreal`, sans accent : « CA Montréal » fait boucler gluetun), port redirigé
+  transmis à qBittorrent ; redirection de port du routeur UniFi inutile derrière le VPN, à retirer). Ancien dossier `/data/compose/87` conservé, à supprimer
   au plus tôt le 2027-01-11.
   **Ne pas supprimer `feature/infra-traefik-ddns`** avant la bascule de pihole (dernière stack qui la suit). Tant que
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
