@@ -60,7 +60,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 ## 3. Phase 1 — Stacks sans migration de données (diaspola)
 
 Ordre conseillé (du moins critique au plus critique) : `porkbun-ddns` (après avoir compris sa boucle de
-redémarrage), `audiobookshelf-01`, `zomboid`, `mineos`, puis les quatre
+redémarrage), `audiobookshelf-01`, `mineos`, puis les quatre
 stacks Satisfactory (une à la fois, hors des heures de jeu).
 
 Pour chaque stack :
@@ -72,7 +72,7 @@ Pour chaque stack :
 3. Déployer la version du dépôt :
    - **Stack déjà déployée depuis Git** (Satisfactory Chef, Enfants, JC, audiobookshelf-01,
      porkbun-ddns) : **bascule sur place** vers `main` (§11, étape G3). Pas de suppression de stack.
-   - **Autres stacks** (satisfactory-mario, zomboid, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
+   - **Autres stacks** (satisfactory-mario, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
      suppression de volumes** (si l'option apparaît), puis vérifier : `docker volume ls | grep <nom>` doit toujours
      lister les volumes. Créer ensuite la stack depuis le dépôt (voir README), avec le **même nom**, référence
      `refs/heads/main`.
@@ -85,7 +85,7 @@ Pour chaque stack :
    Pour un serveur de jeu : se connecter et vérifier que la sauvegarde/le monde est bien celui d'avant.
 
 Cas particuliers :
-- **Zomboid** n'avait pas de projet Compose : le conteneur est recréé, les volumes sont conservés.
+- **Zomboid** : retiré le 2026-12-20 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **minecraft-ben-01 et subnautica-phil** : retirées le 2026-12-19 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
 - **Satisfactory Chef** : le conteneur `satisfactory-1.2` existant est rattaché par Compose au service
@@ -164,6 +164,7 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 | `satisfactory-mario-05` | diaspola | test SatisfactoryPlus retiré du compose Mario le 2026-12-19 : exporter puis supprimer |
 | `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01` | diaspola | Minecraft Ben retiré le 2026-12-19 (+ deux anciens conteneurs arrêtés) : exporter les trois, puis supprimer |
 | `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` | diaspola | Subnautica Phil retiré le 2026-12-19 : exporter (config = monde ; gamefiles = installation du jeu copiée), puis supprimer |
+| `zomboid-01`, `zomboid_gamefiles` | diaspola | Zomboid retiré le 2026-12-20 : exporter `zomboid-01` sans `Logs/` (14 Go de logs de la boucle ; le reste ≈ 215 Mo) ; gamefiles = installation du jeu, non archivée ; supprimer au plus tôt le 2027-01-10 |
 | `barotrauma-phil-01` | diaspola | serveur arrêté depuis 14 mois : exporter |
 | 12 volumes à nom de hash (6 à l'audit du 2026-12-17) | diaspola | `docker volume ls -f dangling=true` ; dater avec `docker volume inspect -f '{{.CreatedAt}} {{.Name}}'` |
 | `unifi-controller_*` (8) et 3 hashs | pogrom | ancien déploiement : la stack active utilise `unifi_controller_stack_*` |
@@ -348,6 +349,6 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | non (éditeur web, `/data/compose/87`) | nouveau fichier : recréer (§4) |
 | unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
-| zomboid | `Games/ProjectZomboid/Server-01/docker-compose.yml` | non | G4 |
+| zomboid | `Games/_archive/ProjectZomboid/` | non (docker run) | **retiré le 2026-12-20** : conteneur supprimé sans ses volumes ; volumes à supprimer au plus tôt le 2027-01-10 |
 | mineos | `Games/Minecraft/MineOS/docker-compose.yml` | non | G4 |
 | *(CLI)* portainer | `Infra/portainer/docker-compose.yml` | non (docker run) | §7, hors Portainer |

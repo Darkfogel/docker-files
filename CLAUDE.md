@@ -9,6 +9,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | Au plus tôt | Action | Préalable |
 |---|---|---|
 | **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `DS920-Sources/docker/archives/` (`/var/lib/docker/volumes/DS920-Sources/_data/docker/archives`) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
+| **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -27,7 +28,7 @@ Après chaque action faite : la retirer de ce tableau.
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
-Zomboid, Subnautica Nitrox, Minecraft Ben, MineOS (macvlan), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
+Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
 Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
@@ -117,14 +118,19 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   Correctif : `systemctl enable --now systemd-resolved`. Vérifier après chaque mise à jour et redémarrage :
   `systemctl is-active systemd-resolved` et
   `docker run --rm --network <stack>_default busybox nslookup steamcdn-a.akamaihd.net`.
+- **Conteneurs anciens sur `bridge` restés en `nameserver 127.0.0.53`** (zomboid01, constaté le 2026-12-20) : leur
+  `/etc/resolv.conf` garde le stub de l'hôte, injoignable depuis le conteneur, et **Docker le réécrit à chaque
+  démarrage** (le corriger à la main via `docker exec` ne tient pas). Un conteneur neuf sur `bridge` reçoit 8.8.8.8 et
+  marche. Correctif : recréer le conteneur (idéalement en stack, DNS interne `127.0.0.11`). Contrôle :
+  `docker exec <c> sh -c 'cat /etc/resolv.conf; getent hosts steamcdn-a.akamaihd.net || echo DNS-KO'`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, zomboid, mineos,
-   pihole, satisfactory-1.2). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, mineos,
+   pihole). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
@@ -196,8 +202,7 @@ Games/
   Minecraft/MineOS/               docker-compose.yml (+ .env.example)
   Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
-  ProjectZomboid/Server-01/       docker-compose.yml
-  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil (retirées, ne pas déployer)
+  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid (retirées, ne pas déployer)
 Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)

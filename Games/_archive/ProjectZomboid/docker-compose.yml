@@ -1,0 +1,48 @@
+# ARCHIVE : serveur retiré le 2026-12-20 (décision de l'utilisateur). Ne pas déployer.
+# Volumes conservés 2 à 3 semaines puis supprimés après archive .tgz (MIGRATION.md §8).
+# Conteneur zomboid01   (VM diaspola)   -   jamais déployé en stack (créé à la main en 2024, réseau `bridge`).
+# Il redémarrait en boucle (« Failed to connect to Steam servers ») : resolv.conf figé à 127.0.0.53 (CLAUDE.md, Leçons).
+# Ce compose reprend sa configuration exacte, pour le recréer en stack au besoin.
+# Configuration relevée par `docker inspect zomboid01` le 2026-12-20.
+#
+# Image ÉPINGLÉE sur le digest en service (image du 2024-08-27, v2.1.5, Project Zomboid 41.78.16).
+#   Ne pas passer à :latest sans décision : une image récente pourrait installer la Build 42,
+#   dont la compatibilité avec le monde actuel (Build 41) n'est pas garantie. Sauvegarder les volumes avant.
+#
+# Secrets (Portainer > Environment variables, source KeePass) : SERVER_PASSWORD, SERVER_ADMIN_PASSWORD.
+services:
+  zomboid:
+    image: pepecitron/projectzomboid-server@sha256:fd83db0ea77aeb396489868c0b54a472ad2a52ea2b659d3ddec6c8d142de6b33
+    container_name: zomboid01
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      - "16261:16261/udp"
+      - "16262:16262/udp"
+    environment:
+      SERVER_PASSWORD: ${SERVER_PASSWORD:?SERVER_PASSWORD manquant (KeePass)}
+      SERVER_ADMIN_PASSWORD: ${SERVER_ADMIN_PASSWORD:?SERVER_ADMIN_PASSWORD manquant (KeePass)}
+      SERVER_PORT: "16261"
+      SERVER_UDP_PORT: "16262"
+      SERVER_NAME: server
+      SERVER_BRANCH: ""
+      SERVER_PUBLIC: "false"
+      SERVER_PUBLIC_NAME: Project Zomboid Pixels server
+      SERVER_PUBLIC_DESC: ""
+      SERVER_MAX_PLAYER: "16"
+      RCON_PORT: "27015"
+      RCON_PASSWORD: ""
+      UID: "1000"
+      GID: "1000"
+      # Listes copiées telles quelles du conteneur en service (espaces compris).
+      MOD_NAMES: '67commando;82oshkoshM911;86oshkoshP19A;92amgeneralM998;1967ChevroletImpala;1969FordMustangBoss429;50%metalweight;KYRRealWeatherMod;vehiclescenes;FRUsedCars;ReducedWoodWeight2x41;ammomaker;AquatsarYachtClub;tsarslib;ArmoredVests;AuthenticZLite;amclub;autotsartrailers;ATA_Dadge;VISIBLE_BACKPACK_BACKGROUND;Bandits;BarricadeHurtZombies;Basements;BecomeDesensitized;BedfordFalls;BetterFlashlights;Betterhandwash;betterLockpicking;ProfessionFrameworkB41Patch;ari_betterLockpicking_mppatch;BetterSortCC;firearmmodbspatch;firearmmod;sapphcookingbettersorting;sapphcooking;BSEHE;ExpandedHelicopterEvents;EasyConfigChucked;BioChemistryLife;Blacksmith41;SM4BootsExpanded;BoredomTweaks;BuildIt;BuildingMenu;BCGTools;BCGRareWeapons;CanRepairDoors;CatsReadMod;CatsWalkWhileReadMod;ChevalDeFrise;Chinatown;CleanDirt;BB_CommonSense;Computer;isoContainers;CraftHelper41;Crossroads Checkpoint;Diederiks Tile Palooza;DefinitiveZombies;DRAW_ON_MAP;DylansTiles;DynamicMining;EasyEngineRebuild;EasyHeaterRepair;EasyLightbarRepair;EdsAutoSalvage;EerieCountry;errorMagnifier;expandedhotwire;radialmenuapi;ExtraMapSymbols;FRUsedCarsNLF;FixTooltipLag;FH;ForagedSaw;FortKnoxLinked;FrankfortKY;fuelsideindicator;GeneratorTimeRemaining;GMHPatched;HHair;P4HasBeenRead;HordeNight01;NoLighterNeeded;ISA_41;Improved_Blood_Ffects;Improved_Fire_And_Smoke_Ffects;improvedhairmenu;RiskyInspectWeapon;waterPipes;SC_ISA;ItemTweakerAPI;OutTheWindow;KillCount;BB_KilometersPerHour;lakeivytownship;Lifestyle;ReloadAllMagazines;LoneWanderersSavingGrace;MaintenanceImprovesRepair;MakePaths;manageContainers;MapLegendUI;MapSymbolSizeSlider;MoodleFramework;MetalworkingExpanded(+Recycling);MinimalDisplayBars;MCM;ModManager;ModManagerServer;modoptions;MoreBuildAppliances;MoreDescriptionForTraits4166;DG_MIVehicles;MMS;MoreMaps;MoreSimpleTraitsVanilla;ToadTraits;nattachments;noirrsling;OffroadGoBrrr;OujinjinTiles;Otr;OtrSR;PlayersOnMap;ProjectElevator;myclothinguimod;RainCleansBlood;RandomRallySettings;BLTRandomZombies;RealMetalworking; Replace Bandage;rideabletrucks;FortKnoxRoad;RotatorsLib;RV_Interior_MP;RV_Interior_Vanilla;ScrapArmor(new version);TheWorkshop(new version);ScrapGuns(Fair Recipes);ScrapWeapons(new version);ServerMessages;FactionMap;SkillRecoveryJournal;DrugMod;sleeponit;SleepWithFriends;PwSleepingbags;SlowConsumption;V_SlowerSprinters_Joggers;SmokersCoughREUP;ZombiesAtWorkEvo41;TableSaw;CustomMapBridge;SnakeMansion;SnakeClothingMod;Riverside Gunstore;RPropaneTank;TallerMecanico;NumarkComplex;MilitaryComplex;LootZetaEnhancedEdition;FuelTanksMod;Factory;BatesMetalicosRevived;Barco Abandonado;BuildingTime;ClearingTime;CookingTime;SoulFilchersDrinkingTime;ExploringTime;FarmingTime;SoulFilchersForagingTime;LearningTime;RelaxingTime;DropRollMod;StrongerFurnitureBarricades;survivingthroughseasons;TargetSquareOnLoad;damnlib;tkTiles_01;P4TidyUpMeister;TMC_TrueActions;TrueActions4Talking;TrueCrouching;Black_Hawk;UndeadSuvivor;UnderCoverOfDarkness;VVehicleEnhancer;VanillaVehiclesAnimated;VehicleRecycling;VehicleRepairOverhaul;VileM113APC;VileM113APCSPWNMIL;rSemiTruck;WaterDispenser;TheStar;wellsConstruction;WorkingMasks;FC4WT;wringclothes;TMC_Trolley;TheOnlyCure;InGameMaps_EerieCountry;InGameMaps;InGameMaps_FortKnoxLinked;InGameMaps_FortKnoxRoad;InGameMaps_FortKnox;Fort Knox;InGameMaps_FortRedstone;FORTREDSTONE;InGameMaps_Vanilla;InGameMaps_WestPointExpansion;WestPointExpansion;ForagingZ'
+      MOD_WORKSHOP_IDS: '2478247379;2618213077;2566953935;2642541073;2457212020;2273010892;2829657632;3051276857;3231425023;1510950729;2377867605;2788256295;2392987599;2392709985;1962761540;2335368829;2778576730;2282429356;2743496289;2808679062;3268487204;2913137598;2849247394;2627877543;522891356;2766033079;2594865484;2368058459;2216760107;2732916047;2313387159;2256623447;2832136889;2719883949;2458631365;2529746725;2926708416;1997530421;2850935956;2725360009;3159054833;3067798182;2423906082;2432621382;2905027525;2690908199;2694748270;2927800433;2730975264;2711057211;2875848298;2635550102;2625625421;2186592938;2940308884;2337452747;2981571303;2804531012;2599752664;2963057869;2577243435;2602450182;2582648054;2485420813;1254546530;2896041179;2736032294;2735579575;2701170568;2915430406;2447729538;529574376;2927691080;2595249356;2582178794;2616986064;2883397918;3301212501;2456540487;2544353492;2714850307;2714198296;2857548524;2648152698;2645975408;2732662310;2948824747;2464581798;2763674009;566115016;2659216714;2553809727;2980583716;2252982049;2997342681;2920899878;2454293014;2920089312;2759027882;2650547917;2710167561;2734705913;2859296947;2824118167;2004998206;2762018937;2694448564;2725216703;2169435993;2985989533;2685168362;3162566044;2607200206;2729427093;2792245343;1299328280;2754567348;2786499395;3309119521;2844829195;926737806;2603239477;2732804047;2730158335;2695471997;2956146279;2719319945;2818577583;2900671939;2944344655;2877551501;2595785944;2732594572;2822286426;2658619264;2680473910;3281440014;2122265954;2759895539;2877685881;2503622437;2900366269;2673713236;2686624983;2714848168;2864231031;2716710487;3101368286;2719327441;2324586266;1926311864;1910606509;2578460720;2244879881;1915420850;2677920531;1911229825;2039234811;2908614026;2945474081;2753086629;2969455858;3171167894;2384329562;2769706949;2487022075;2912999938;2966176354;2799925193;2713921292;2954422590;2788428718;3281755175;2289429759;2757712197;1983277711;2759339330; 2687798127;2619072426;2852690210;2760742937;2752895143;2696083206;2478768005;3236152598;2756689895;1414568604;1516836158;2195155059'
+    volumes:
+      - zomboid-01:/data/config
+      - zomboid_gamefiles:/data/server-file
+
+volumes:
+  zomboid-01:
+    external: true
+  zomboid_gamefiles:
+    external: true
