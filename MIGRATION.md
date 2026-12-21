@@ -326,8 +326,9 @@ git tag -a deploy-$(date +%F) -m "Phase 1 validée" && git push origin --tags
 ```
 
 **G6. Nettoyage (2 à 3 semaines après la dernière bascule).** Vérifier qu'aucune stack ne référence encore
-l'ancienne branche (Portainer → chaque stack Git), puis supprimer `feature/infra-traefik-ddns` et `satisfactory-poc`
-(déjà fusionnée) sur `origin`. Le tag `pre-migration-2026-12` garde l'historique (y compris l'essai Traefik, à
+l'ancienne branche (Portainer → chaque stack Git), puis supprimer `feature/infra-traefik-ddns` sur `origin`
+(`satisfactory-poc` : supprimée le 2026-12-21 après confirmation dans Portainer, historique gardé par le tag
+`archive/satisfactory-poc`). Le tag `pre-migration-2026-12` garde l'historique (y compris l'essai Traefik, à
 reprendre dans un autre projet : `git show pre-migration-2026-12:Tools/Traefik/docker-compose.yml`).
 
 **Ensuite (routine).** Branche → pull request → merge dans `main` → *Pull and redeploy* (jeux, infra) ou
