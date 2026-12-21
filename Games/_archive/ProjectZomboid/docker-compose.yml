@@ -1,6 +1,8 @@
-# Conteneur zomboid01   (VM diaspola)   -   à déployer comme stack `zomboid`
-# Ce conteneur n'appartenait à aucun projet Compose (créé à la main en 2024, réseau `bridge` par défaut) :
-#   le remplacer par cette stack recrée le conteneur ; les données sont dans les volumes ci-dessous (conservés).
+# ARCHIVE : serveur retiré le 2026-12-20 (décision de l'utilisateur). Ne pas déployer.
+# Volumes conservés 2 à 3 semaines puis supprimés après archive .tgz (MIGRATION.md §8).
+# Conteneur zomboid01   (VM diaspola)   -   jamais déployé en stack (créé à la main en 2024, réseau `bridge`).
+# Il redémarrait en boucle (« Failed to connect to Steam servers ») : resolv.conf figé à 127.0.0.53 (CLAUDE.md, Leçons).
+# Ce compose reprend sa configuration exacte, pour le recréer en stack au besoin.
 # Configuration relevée par `docker inspect zomboid01` le 2026-12-20.
 #
 # Image ÉPINGLÉE sur le digest en service (image du 2024-08-27, v2.1.5, Project Zomboid 41.78.16).

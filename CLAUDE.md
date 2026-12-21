@@ -9,6 +9,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | Au plus tôt | Action | Préalable |
 |---|---|---|
 | **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `DS920-Sources/docker/archives/` (`/var/lib/docker/volumes/DS920-Sources/_data/docker/archives`) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
+| **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, à supprimer sans `-v`) ; archive `zomboid-01-2026-12-20.tgz` **à faire et vérifier** dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle ; le reste ≈ 215 Mo) ; gamefiles non archivé (installation du jeu) |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -27,7 +28,7 @@ Après chaque action faite : la retirer de ce tableau.
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
-Zomboid, Subnautica Nitrox, Minecraft Ben, MineOS (macvlan), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
+Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
 Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
@@ -129,7 +130,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, mineos,
-   pihole ; zomboid fait le 2026-12-20, image épinglée par digest). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+   pihole). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
@@ -201,8 +202,7 @@ Games/
   Minecraft/MineOS/               docker-compose.yml (+ .env.example)
   Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
-  ProjectZomboid/Server-01/       docker-compose.yml
-  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil (retirées, ne pas déployer)
+  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid (retirées, ne pas déployer)
 Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)

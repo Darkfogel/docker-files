@@ -20,8 +20,7 @@ Tools/
 Games/
   Satisfactory/Servers-{Mario,Chef,Enfants,JC}/
   Minecraft/MineOS/
-  ProjectZomboid/Server-01/
-  _archive/                   Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil (ne pas déployer)
+  _archive/                   Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid (ne pas déployer)
 Infra/portainer/         déployé en ligne de commande, pas via Portainer
 scripts/                 sauvegardes, migration, aide (cloner le dépôt dans /opt/docker-files sur diaspola)
 renovate.json            propositions de mise à jour d'images (PR)
@@ -39,7 +38,6 @@ qu'aujourd'hui). Référence Git : `refs/heads/main`.
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | volumes existants | diaspola |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | volumes existants | diaspola |
 | mineos | `Games/Minecraft/MineOS/docker-compose.yml` | volume existant (macvlan) | diaspola |
-| zomboid | `Games/ProjectZomboid/Server-01/docker-compose.yml` | volumes existants | diaspola |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | volumes existants + NAS | diaspola |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | aucune | diaspola |
 | pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` (à créer, MIGRATION §4) | diaspola |
