@@ -1,0 +1,17 @@
+{
+  "service": {
+    "dns": {
+      "forwarding": {
+        "options": [
+          "server=/zenobia.local/192.168.0.50",
+          "server=/zenobia.local/192.168.0.51",
+          "server=/fogel.diskstation.me/192.168.0.50",
+          "server=/fogel.diskstation.me/192.168.0.51",
+          "server=/int.zenobia.ca/192.168.0.65",
+          "server=1.0.0.1",
+          "server=1.1.1.1"
+        ]
+      }
+    }
+  }
+}
