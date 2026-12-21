@@ -72,7 +72,7 @@ Pour chaque stack :
 3. Déployer la version du dépôt :
    - **Stack déjà déployée depuis Git** (Satisfactory Chef, Enfants, JC, audiobookshelf-01,
      porkbun-ddns) : **bascule sur place** vers `main` (§11, étape G3). Pas de suppression de stack.
-   - **Autres stacks** (satisfactory-mario, mineos…) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
+   - **Autres stacks** (mineos… ; satisfactory-mario faite le 2026-12-21) : *Stop* puis *Remove* la stack ou le conteneur actuel. **Ne cocher aucune
      suppression de volumes** (si l'option apparaît), puis vérifier : `docker volume ls | grep <nom>` doit toujours
      lister les volumes. Créer ensuite la stack depuis le dépôt (voir README), avec le **même nom**, référence
      `refs/heads/main`.
@@ -338,7 +338,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 
 | Stack | Fichier dans `main` | Déployée depuis Git ? | Bascule |
 |---|---|---|---|
-| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | non (éditeur web, `/data/compose/37`) | recréer depuis Git (G4), même nom |
+| satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | oui (depuis le 2026-12-21, `/data/compose/88`) | **recréée depuis Git le 2026-12-21** (même nom, mêmes volumes ; mario-05 non recréé) |
 | satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-20** (avec `satisfactory-1.2`, même volume) |
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-20** |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-21** |
