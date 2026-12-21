@@ -145,17 +145,25 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 
 ## 6. Phase 4 — UniFi (pogrom → diaspola)
 
-1. Sur l'ancien contrôleur : noter la **version exacte**, télécharger une sauvegarde `.unf`
-   (*Settings → System → Backup*). Une sauvegarde ne se restaure que dans la même version ou une plus récente.
-2. Libérer le port 8080 sur diaspola : la stack `arch-qbittorrent` de `main` publie déjà son interface sur 8081
-   (§4). Mettre à jour tout ce qui appelle l'interface de qBittorrent sur le port 8080.
-3. Déployer la stack `unifi` avec `UNIFI_TAG` = version relevée (image Mongo inchangée).
-4. À l'assistant de premier démarrage, **restaurer la sauvegarde `.unf`**.
-5. Équipements : ils contactent le contrôleur par son adresse (port 8080). Deux voies : (a) avant la
-   sauvegarde, régler « Inform Host » de l'ancien contrôleur sur l'adresse de diaspola (voir la documentation
-   Ubiquiti avant de l'appliquer) ; (b) donner à diaspola l'adresse de pogrom une fois pogrom éteinte, ou
-   utiliser un nom DNS. Vérifier que tous les équipements repassent « Connected ».
-6. Garder pogrom éteinte mais intacte 2 à 3 semaines.
+Prérequis faits le 2026-12-21 : contrôleur 9.5.21 (images de pogrom épinglées par digest dans le compose), port 8080
+libre sur diaspola (qBittorrent sur 8081), réseau `proxy` présent, **Inform Host = `unifi.int.zenobia.ca`**
+(enregistrement local Pi-hole, transmis par l'USG via `config.gateway.json`).
+
+1. Sur diaspola, créer les volumes :
+   `for v in db dbcfg dir data log cert init run backup; do docker volume create unifi_$v; done`
+2. Déployer la stack `unifi` depuis Git (`Tools/unifi/docker-compose.yml`, `refs/heads/main`), variable `TZ`.
+   Attendre `healthy` (jusqu'à 5 min), puis ouvrir `https://192.168.0.65:8443`.
+3. Sur pogrom (*Settings → System → Backup*) : **télécharger une sauvegarde `.unf` fraîche** (réglages seulement
+   suffit), juste avant la bascule : tout changement fait ensuite sur pogrom serait perdu.
+4. Sur diaspola, à l'assistant de premier démarrage : **restaurer** cette sauvegarde (pas de nouveau site).
+5. Copier `config.gateway.json` dans le volume :
+   `docker run --rm -v unifi_data:/d alpine sh -c 'mkdir -p /d/sites/default && wget -qO /d/sites/default/config.gateway.json https://raw.githubusercontent.com/Darkfogel/docker-files/main/Tools/unifi/config.gateway.json && chown -R 999:999 /d/sites && ls -l /d/sites/default'`
+6. Bascule : dans Pi-hole, `unifi.int.zenobia.ca` → `192.168.0.65`. Les équipements rejoignent diaspola au
+   prochain inform (vérifier sur l'USG : `mca-cli-op info`, et « Online » dans la nouvelle interface).
+7. Arrêter (*Stop*, **pas** supprimer) la stack `unifi_controller_stack` dans Portainer sur pogrom.
+8. Retour arrière : Pi-hole → `192.168.0.64`, redémarrer la stack de pogrom. Secours par équipement :
+   SSH, `set-inform http://192.168.0.65:8080/inform` (ou `.64`).
+9. Garder pogrom intacte 2 à 3 semaines.
 
 ## 7. Phase 5 — Un seul Portainer
 
@@ -311,7 +319,7 @@ compose sur diaspola :
 Une seule commande sur diaspola, sans git (le dépôt est public ; le plugin Compose n'est pas installé sur Photon OS,
 la validation tourne dans l'image `docker:cli`). Remplacer `<branche>` (ex. `main`) :
 ```bash
-docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e UNIFI_TAG=test -e OPENVPN_USER=x -e OPENVPN_PASSWORD=x -e GLUETUN_CONTROL_USER=x -e GLUETUN_CONTROL_PASSWORD=x -e QBITTORRENT_WEBUI_USER=x -e QBITTORRENT_WEBUI_PASSWORD=x docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
+docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e OPENVPN_USER=x -e OPENVPN_PASSWORD=x -e GLUETUN_CONTROL_USER=x -e GLUETUN_CONTROL_PASSWORD=x -e QBITTORRENT_WEBUI_USER=x -e QBITTORRENT_WEBUI_PASSWORD=x docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
 ```
 Valeurs factices pour les variables obligatoires : seule la syntaxe est testée, pas l'existence des volumes
 `external`. Validé le 2026-12-19 sur `chore/centralisation-homelab` : 15 fichiers OK.
