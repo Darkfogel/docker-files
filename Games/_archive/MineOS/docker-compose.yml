@@ -1,6 +1,8 @@
-# Conteneur Mineos-01   (VM diaspola)   -   à déployer comme stack `mineos`
-# Ce conteneur n'appartenait à aucun projet Compose (créé à la main, `docker run`) : le remplacer par cette stack
-#   recrée le conteneur ; les données sont dans le volume `mineos-01` (conservé).
+# ARCHIVE : MineOS retiré le 2026-12-21 (décision de l'utilisateur). Ne pas déployer.
+# Volume `mineos-01` et réseau macvlan conservés 2 à 3 semaines puis supprimés après archive .tgz (MIGRATION.md §8).
+# Pour de futurs serveurs Minecraft : une stack par serveur avec itzg/minecraft-server (option recommandée le 2026-12-21).
+# Conteneur Mineos-01   (VM diaspola)   -   jamais déployé en stack (créé à la main, `docker run`).
+# Ce compose reprend sa configuration exacte, pour le recréer au besoin.
 # Configuration relevée par `docker inspect Mineos-01` le 2026-12-21.
 #
 # Réseau macvlan existant `minecraft_default` (parent eth0, 192.168.0.0/24) : le conteneur a sa propre IP sur le LAN,
