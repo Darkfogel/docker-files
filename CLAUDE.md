@@ -11,6 +11,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `DS920-Sources/docker/archives/` (`/var/lib/docker/volumes/DS920-Sources/_data/docker/archives`) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
 | **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
 | **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
+| **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -73,7 +74,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   2026-12-19 venaient d'ailleurs (Zomboid, hors stack, a redémarré en même temps) et la panne DNS les a bloqués.
   subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 suivent `feature/infra-traefik-ddns`
   (contenu déployé = tête de la branche = tag `pre-migration-2026-12`).
-  arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
+  arch-qbittorrent : **recréée depuis Git le 2026-12-21** (volumes `qbittorrent_config` et `gluetun_data`, interface sur 8081,
+  VPN PIA par Toronto, port redirigé transmis à qBittorrent). Ancien dossier `/data/compose/87` conservé, à supprimer
+  au plus tôt le 2027-01-11.
   **Ne pas supprimer `feature/infra-traefik-ddns`** avant la bascule de pihole (dernière stack qui la suit). Tant que
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
@@ -135,6 +138,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   du NAS de sauvegarde échoue en silence (`nofail`), les volumes Docker `DS920-*` montent quand même (le noyau reçoit
   l'utilisateur et le mot de passe directement), ce qui masque le problème. Vérifier après chaque mise à jour et redémarrage :
   `rpm -q cifs-utils`, `systemctl --failed`, `findmnt /mnt/backups_satisfactory`.
+- **Liste de serveurs de gluetun périmée** (constaté le 2026-12-21, image du 2026-12-01) : serveurs PIA de Montréal
+  injoignables (« TLS key negotiation failed »), redirection de port en échec à Toronto (« certificate is valid for
+  Server-…-8a, not Server-…-4a »). Correctif : volume `gluetun_data:/gluetun`, mise à jour manuelle
+  `gluetun update -providers "private internet access" -minratio 0.5` (le défaut 0.8 refuse la mise à jour dès que PIA
+  retire des serveurs ; elle réussit sans rien afficher, vérifier la date des fichiers de `/gluetun/servers/`), puis
+  `UPDATER_PERIOD=24h` et `UPDATER_MIN_RATIO=0.5`.
 - **Conteneurs anciens sur `bridge` restés en `nameserver 127.0.0.53`** (zomboid01, constaté le 2026-12-20) : leur
   `/etc/resolv.conf` garde le stub de l'hôte, injoignable depuis le conteneur, et **Docker le réécrit à chaque
   démarrage** (le corriger à la main via `docker exec` ne tient pas). Un conteneur neuf sur `bridge` reçoit 8.8.8.8 et
