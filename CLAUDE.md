@@ -84,6 +84,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   **`satisfactory-poc` supprimée le 2026-12-21** (local et `origin`) ; son historique est gardé par le tag annoté
   `archive/satisfactory-poc` (`967da63`). Le tag `pre-migration-2026-12` (`ac4a596`, « Added SatisfactoryPlus ») garde
   celui de `feature/infra-traefik-ddns`. Reste sur `feature/infra-traefik-ddns` : pihole.
+- **satisfactory-mario recréée depuis Git le 2026-12-21** (ancienne stack de l'éditeur web supprimée sans ses volumes ;
+  nouvelle stack Repository, `refs/heads/main`, `/data/compose/88`) : mario-01/02/03 healthy, mêmes volumes, ports et image
+  (`robtme` `7f56a075…`). Conteneur `satisfactory-mario-05` supprimé avec l'ancienne stack (volume conservé, §8).
+  Un redémarrage de mario-02 au premier lancement : erreur passagère steamcmd « Missing configuration », réussi au 2e essai.
+  **Les 4 stacks Satisfactory suivent `main`.**
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
 - Valider tout compose avant de pousser : la commande de MIGRATION.md §11 G2 sur diaspola (le plugin `docker compose`
   n'est pas installé sur Photon OS : elle utilise l'image `docker:cli`). Docker n'est pas
