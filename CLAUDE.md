@@ -73,15 +73,17 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns, minecraft-ben-01 suivent `feature/infra-traefik-ddns`
   (contenu déployé = tête de la branche = tag `pre-migration-2026-12`).
   arch-qbittorrent (`/data/compose/87`) vient de l'éditeur web, pas de Git.
-  **Ne supprimer ni `satisfactory-poc` ni `feature/infra-traefik-ddns`** avant la bascule de toutes les stacks. Tant que
+  **Ne pas supprimer `feature/infra-traefik-ddns`** avant la bascule de pihole (dernière stack qui la suit). Tant que
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - **Satisfactory sur `main`** : Chef et Enfants redéployées depuis `main` le 2026-12-20 vers 02:50 UTC (déduit des
   conteneurs : `stop_grace_period` 60 s, propre à `main` ; `satisfactory-1.2` recréé depuis son propre service,
   même volume, `STEAMBETA=true`) ; JC basculée le 2026-12-21 (vérifié : healthy, jeu 1.2.6, image locale `:latest`
-  `6466a56…` au lieu de celle de 2025-09). **Plus aucune stack ne suit `satisfactory-poc`** (à confirmer d'un coup
-  d'œil dans Portainer pour Chef et Enfants avant de supprimer la branche). Reste sur `feature/infra-traefik-ddns` : pihole.
+  `6466a56…` au lieu de celle de 2025-09). Chef et Enfants confirmées sur `main` dans Portainer par l'utilisateur.
+  **`satisfactory-poc` supprimée le 2026-12-21** (local et `origin`) ; son historique est gardé par le tag annoté
+  `archive/satisfactory-poc` (`967da63`). Le tag `pre-migration-2026-12` (`ac4a596`, « Added SatisfactoryPlus ») garde
+  celui de `feature/infra-traefik-ddns`. Reste sur `feature/infra-traefik-ddns` : pihole.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
 - Valider tout compose avant de pousser : la commande de MIGRATION.md §11 G2 sur diaspola (le plugin `docker compose`
   n'est pas installé sur Photon OS : elle utilise l'image `docker:cli`). Docker n'est pas
@@ -147,7 +149,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
    volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
-6. **Supprimer les branches** `feature/infra-traefik-ddns` et `satisfactory-poc` sur `origin` (§11 G6), pas avant.
+6. **Supprimer la branche** `feature/infra-traefik-ddns` sur `origin` (§11 G6) après la bascule de pihole, pas avant
+   (`satisfactory-poc` : supprimée le 2026-12-21, tag `archive/satisfactory-poc`).
 
 ## Points d'attention dans les compose
 
