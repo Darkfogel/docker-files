@@ -10,6 +10,9 @@
 #   - FIREWALL_OUTBOUND_SUBNETS=192.168.1.0/24 (mauvais sous-réseau, et absent du conteneur en service) : retiré.
 #   - ./etc/localtime (dossier relatif, pas le fichier de l'hôte) : remplacé par TZ.
 #   - Interface web publiée sur 8081 (décision 6 : UniFi a besoin du 8080 sur diaspola).
+#   - Volume gluetun_data (/gluetun) + UPDATER_PERIOD : la liste de serveurs intégrée à l'image était périmée
+#     (Montréal : « TLS key negotiation failed » ; Toronto : redirection de port en échec, « certificate is valid for
+#     Server-…-8a, not Server-…-4a »). Avant le premier déploiement : créer le volume et le remplir (MIGRATION.md §4).
 #
 # Secrets (Portainer > Environment variables, source KeePass, entrée « arch-qbittorrent ») :
 #   OPENVPN_USER, OPENVPN_PASSWORD, GLUETUN_CONTROL_USER, GLUETUN_CONTROL_PASSWORD,
@@ -26,6 +29,8 @@ services:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
+    volumes:
+      - gluetun_data:/gluetun   # liste de serveurs à jour, port redirigé mémorisé
     ports:
       - "8001:8000/tcp"                      # serveur de contrôle de gluetun
       - "${QBT_WEBUI_PORT:-8081}:8080/tcp"   # interface web de qBittorrent (8080 dans le conteneur)
@@ -35,9 +40,11 @@ services:
       VPN_TYPE: openvpn
       OPENVPN_USER: ${OPENVPN_USER:?OPENVPN_USER manquant (KeePass)}
       OPENVPN_PASSWORD: ${OPENVPN_PASSWORD:?OPENVPN_PASSWORD manquant (KeePass)}
-      SERVER_REGIONS: ${VPN_REGION:-CA Montreal}
+      SERVER_REGIONS: ${VPN_REGION:-CA Toronto}
       VPN_PORT_FORWARDING: "on"
       PORT_FORWARD_ONLY: "on"
+      UPDATER_PERIOD: "24h"   # rafraîchit la liste de serveurs (enregistrée dans /gluetun/servers.json)
+      UPDATER_MIN_RATIO: "0.5"   # le défaut (0.8) refuse la mise à jour dès que PIA retire des serveurs
       HTTP_CONTROL_SERVER_ADDRESS: ":8000"
       HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"basic","username":"${GLUETUN_CONTROL_USER:?GLUETUN_CONTROL_USER manquant (KeePass)}","password":"${GLUETUN_CONTROL_PASSWORD:?GLUETUN_CONTROL_PASSWORD manquant (KeePass)}"}'
 
@@ -67,6 +74,9 @@ services:
       - DS920-Sources:/sources
 
 volumes:
+  gluetun_data:
+    name: gluetun_data
+    external: true
   qbittorrent_config:
     name: qbittorrent_config
     external: true
