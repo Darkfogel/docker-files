@@ -105,9 +105,13 @@ docker stop pihole
 **qBittorrent** :
 ```bash
 docker stop arch-qbittorrent gluetun
-/opt/docker-files/scripts/migrate-bind-to-volume.sh /data/compose/87/config qbittorrent_config
-# Stacks → arch-qbittorrent → Remove, et recréer depuis Git (QBT_WEBUI_PORT=8080 pour l'instant)
+docker volume create qbittorrent_config && docker run --rm -v /data/compose/87/config:/from:ro -v qbittorrent_config:/to alpine sh -c 'cp -a /from/. /to/ && du -sh /from /to'
+# Stacks → arch-qbittorrent → Remove (sans volumes), puis recréer depuis Git avec les 6 secrets (KeePass)
 ```
+Le compose de `main` publie l'interface web sur **8081** (décision 6) et corrige l'ancienne stack : région VPN
+sur gluetun (elle était sur qBittorrent, le VPN sortait par Sydney), JSON d'authentification du serveur de contrôle
+sans apostrophes (qBittorrent ne recevait pas le port redirigé), `FIREWALL_OUTBOUND_SUBNETS` erroné retiré,
+`./etc/localtime` remplacé par `TZ`.
 Les anciens dossiers `/data/compose/60` et `/data/compose/87` restent en place : ne pas les supprimer avant
 plusieurs semaines. Après le redéploiement, le réseau `nginx-proxy-manager_default` n'est plus utilisé par Pi-hole ;
 le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun conteneur.
@@ -136,8 +140,8 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 
 1. Sur l'ancien contrôleur : noter la **version exacte**, télécharger une sauvegarde `.unf`
    (*Settings → System → Backup*). Une sauvegarde ne se restaure que dans la même version ou une plus récente.
-2. Libérer le port 8080 sur diaspola : dans la stack `arch-qbittorrent`, définir `QBT_WEBUI_PORT=8081` et
-   redéployer. Mettre à jour tout ce qui appelle l'interface de qBittorrent sur le port 8080.
+2. Libérer le port 8080 sur diaspola : la stack `arch-qbittorrent` de `main` publie déjà son interface sur 8081
+   (§4). Mettre à jour tout ce qui appelle l'interface de qBittorrent sur le port 8080.
 3. Déployer la stack `unifi` avec `UNIFI_TAG` = version relevée (image Mongo inchangée).
 4. À l'assistant de premier démarrage, **restaurer la sauvegarde `.unf`**.
 5. Équipements : ils contactent le contrôleur par son adresse (port 8080). Deux voies : (a) avant la
@@ -300,7 +304,7 @@ compose sur diaspola :
 Une seule commande sur diaspola, sans git (le dépôt est public ; le plugin Compose n'est pas installé sur Photon OS,
 la validation tourne dans l'image `docker:cli`). Remplacer `<branche>` (ex. `main`) :
 ```bash
-docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
+docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e UNIFI_TAG=test -e OPENVPN_USER=x -e OPENVPN_PASSWORD=x -e GLUETUN_CONTROL_USER=x -e GLUETUN_CONTROL_PASSWORD=x -e QBITTORRENT_WEBUI_USER=x -e QBITTORRENT_WEBUI_PASSWORD=x docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
 ```
 Valeurs factices pour les variables obligatoires : seule la syntaxe est testée, pas l'existence des volumes
 `external`. Validé le 2026-12-19 sur `chore/centralisation-homelab` : 15 fichiers OK.
