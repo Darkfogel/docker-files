@@ -88,10 +88,8 @@ Cas particuliers :
 - **Zomboid** : retiré le 2026-12-20 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **minecraft-ben-01 et subnautica-phil** : retirées le 2026-12-19 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
-- **Satisfactory Chef** : le conteneur `satisfactory-1.2` existant est rattaché par Compose au service
-  `satisfactory-chef-01` (double créé le 2026-03-18 hors Git). Juste avant la bascule, le retirer SANS son volume :
-  `docker stop satisfactory-1.2 && docker rm satisfactory-1.2` (jamais `-v`), puis `docker volume ls | grep 1.2`.
-  La bascule le recrée depuis son propre service, sur le même volume, avec `STEAMBETA=true` (branche expérimentale).
+- **Satisfactory Chef, Enfants, JC** : basculées sur `main` (Chef et Enfants le 2026-12-20, JC le 2026-12-21).
+  `satisfactory-1.2` a été recréé depuis son propre service, sur le même volume, avec `STEAMBETA=true`.
 - **audiobookshelf-01** : vérifier les noms réels des volumes (`docker volume ls | grep audiobooks`).
 - **porkbun-ddns** : saisir `APIKEY` et `SECRETAPIKEY` dans les variables de la stack AVANT la bascule.
 
@@ -264,6 +262,8 @@ Inventaire du 2026-12-19 (vérifié dans Portainer) : Satisfactory Chef, Enfants
 subnautica-phil, audiobookshelf-01, pihole, porkbun-ddns et minecraft-ben-01 suivent `feature/infra-traefik-ddns`.
 Pour chacune, le commit déployé a le même contenu que la tête de sa branche. La référence se change dans
 *Edit stack settings*, puis *Pull and redeploy*. État de GitOps (mise à jour auto) : non relevé.
+**Mise à jour du 2026-12-21** : Chef, Enfants et JC suivent maintenant `main` ; seule pihole suit encore
+`feature/infra-traefik-ddns` (audiobookshelf-01 et porkbun-ddns basculées, subnautica-phil et minecraft-ben-01 retirées).
 Cible : **toutes les stacks suivent `refs/heads/main`**, et des **tags** servent de points de retour.
 
 ### Pourquoi `main` plutôt qu'un tag comme référence
@@ -338,9 +338,9 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | Stack | Fichier dans `main` | Déployée depuis Git ? | Bascule |
 |---|---|---|---|
 | satisfactory-mario | `Games/Satisfactory/Servers-Mario/servers-docker-compose.yml` | non (éditeur web, `/data/compose/37`) | recréer depuis Git (G4), même nom |
-| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui, `satisfactory-poc` | G3 ; retirer d'abord le conteneur `satisfactory-1.2` (§3) |
-| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
-| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui, `satisfactory-poc` | G3 |
+| satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-20** (avec `satisfactory-1.2`, même volume) |
+| satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-20** |
+| satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-21** |
 | minecraft-ben-01 | `Games/_archive/Minecraft-Ben/` | oui, `feature/infra-traefik-ddns` (`50372fd`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
 | subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
