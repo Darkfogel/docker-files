@@ -191,7 +191,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   partage monté, garde-fou ajouté dans `/usr/local/bin/backup-satisfactory.sh` (`mountpoint -q` : échec si le NAS n'est pas
   monté, horodatage `=== <date>` dans `/var/log/backup-satisfactory.log` ; ancien script en `.bak-2026-12-21`). Sauvegarde
   lancée à la main : les 10 serveurs identiques volume/NAS. Les volumes sont la référence (décision de l'utilisateur) : copies
-  locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` à supprimer.
+  locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` supprimées le 2026-12-21.
   Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
 - **Inconnue** : la destination accepte-t-elle les liens physiques (CIFS parfois non) pour `backup-snapshots.sh`.
 - Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
