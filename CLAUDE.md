@@ -185,12 +185,32 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
   `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
-- **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
-  ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
-  « Inform Host ».
-- **Pi-hole** : on ne sait pas s'il sert de DNS à tout le réseau (si oui, coupure à chaque redémarrage de diaspola).
+- **UniFi** (relevé sur pogrom le 2026-12-21) : contrôleur **9.5.21**, image `jacobalberty/unifi:latest` =
+  `sha256:e21d932b36ceca1f3cfadb021f207016659bc8f7a59cd1b0d6ecf7ecd7067383` (2025-10-14), Mongo `mongo:3.6` =
+  `sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d` (ne pas changer pendant la migration).
+  Stack `unifi_controller_stack` (`/data/compose/11`), volumes `unifi_controller_stack_*` (db 586 Mo, data 248 Ko),
+  sauvegardes `.unf` hebdomadaires dans `/data/compose/11/backup/autobackup`. Inform Host Override = 192.168.0.64
+  (à remplacer par `unifi.int.zenobia.ca`). Équipements : USG-Pro-4 (192.168.0.1), USW 16 PoE, Nano HD.
+  `config.gateway.json` existant (redirections DNS `zenobia.local` et `fogel.diskstation.me` vers 192.168.0.50/.51,
+  puis 1.0.0.1/1.1.1.1) : à versionner, il n'est pas dans les `.unf`.
+- **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Prévu :
+  zone locale `int.zenobia.ca` dans Pi-hole, l'USG lui transmet seulement ce domaine (`server=/int.zenobia.ca/…`).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
   qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
+
+## Projets futurs (hors migration, à discuter un autre jour)
+
+- **Domaine AD `zenobia.local`** (192.168.0.50 = Synology DS920, .51) : ne sert plus qu'aux droits du NAS. Revoir la
+  sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
+- **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
+- **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
+  Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
+- **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01).
+- **Bascule automatique vers un 2e hôte Docker** (seulement si un 2e hôte existe) : 2 Pi-hole synchronisés
+  (nebula-sync) et 2 lignes `server=/int.zenobia.ca/…` dans l'USG, ou une IP flottante (keepalived/VRRP).
+- **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
+- **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
+- **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
 
 ## Sauvegardes (point sensible)
 
