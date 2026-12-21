@@ -123,6 +123,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   Correctif : `systemctl enable --now systemd-resolved`. Vérifier après chaque mise à jour et redémarrage :
   `systemctl is-active systemd-resolved` et
   `docker run --rm --network <stack>_default busybox nslookup steamcdn-a.akamaihd.net`.
+- **`cifs-utils` disparu** (constaté le 2026-12-21, absent depuis au moins le redémarrage du 2026-09-22) : le montage fstab
+  du NAS de sauvegarde échoue en silence (`nofail`), les volumes Docker `DS920-*` montent quand même (le noyau reçoit
+  l'utilisateur et le mot de passe directement), ce qui masque le problème. Vérifier après chaque mise à jour et redémarrage :
+  `rpm -q cifs-utils`, `systemctl --failed`, `findmnt /mnt/backups_satisfactory`.
 - **Conteneurs anciens sur `bridge` restés en `nameserver 127.0.0.53`** (zomboid01, constaté le 2026-12-20) : leur
   `/etc/resolv.conf` garde le stub de l'hôte, injoignable depuis le conteneur, et **Docker le réécrit à chaque
   démarrage** (le corriger à la main via `docker exec` ne tient pas). Un conteneur neuf sur `bridge` reçoit 8.8.8.8 et
@@ -180,14 +184,16 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `scripts/backup-targets.conf`. Les cibles préfixées par `?` sont facultatives.
 - **Non vérifié** : le script n'a été testé qu'avec un faux `rsync` (le vrai n'était pas installé). Les liens
   physiques et le comportement face aux suppressions n'ont **pas** été validés. Lancer à la main une première fois.
-- `/mnt/backups_satisfactory` **devrait** être le partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
-  `credentials=/etc/.smbcredentials`, `nofail`), mais **le montage échoue depuis le redémarrage du 2026-09-22** (« bad option »,
-  puis `STATUS_LOGON_FAILURE` aux démarrages du 2026-12-17 : identifiants refusés par le NAS). À cause de `nofail`, rien ne
-  le signale : le cron (qui tourne bien chaque nuit, 03:00 UTC) écrit sur le disque de la VM, sous le point de montage.
-  **À corriger** : identifiants, mise de côté de la copie locale, montage, rattrapage `rsync -a` sans `--delete`, garde-fou
-  `mountpoint -q` dans le script. Constat du 2026-12-21.
-- **Inconnues à demander** : le dossier `saved`
-  existe-t-il pour les serveurs `robtme` (stack Mario) ; la destination accepte-t-elle les liens physiques (CIFS parfois non).
+- `/mnt/backups_satisfactory` = partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
+  `credentials=/etc/.smbcredentials`, `nofail`). **Corrigé le 2026-12-21** : le montage échouait depuis le 2026-09-22 parce
+  que `cifs-utils` (`mount.cifs`) n'était plus installé (sans lui, `credentials=` est ignoré : « bad option », puis
+  `STATUS_LOGON_FAILURE`) ; à cause de `nofail`, le cron écrivait en silence sur le disque de la VM. `cifs-utils` réinstallé,
+  partage monté, garde-fou ajouté dans `/usr/local/bin/backup-satisfactory.sh` (`mountpoint -q` : échec si le NAS n'est pas
+  monté, horodatage `=== <date>` dans `/var/log/backup-satisfactory.log` ; ancien script en `.bak-2026-12-21`). Sauvegarde
+  lancée à la main : les 10 serveurs identiques volume/NAS. Les volumes sont la référence (décision de l'utilisateur) : copies
+  locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` à supprimer.
+  Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
+- **Inconnue** : la destination accepte-t-elle les liens physiques (CIFS parfois non) pour `backup-snapshots.sh`.
 - Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
   sauvegarde des VMs dans ESXi, sauvegarde Portainer (*Settings → Backup*), test de restauration.
 - Reconstruction à zéro : les volumes `external` doivent exister avant le déploiement. Les volumes CIFS `DS920-*`
