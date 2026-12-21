@@ -180,8 +180,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `scripts/backup-targets.conf`. Les cibles préfixées par `?` sont facultatives.
 - **Non vérifié** : le script n'a été testé qu'avec un faux `rsync` (le vrai n'était pas installé). Les liens
   physiques et le comportement face aux suppressions n'ont **pas** été validés. Lancer à la main une première fois.
-- `/mnt/backups_satisfactory` est **sur le disque racine de la VM** (`findmnt` vide, même système que `/`, vérifié le
-  2026-12-21) : une perte de la VM emporte aussi la sauvegarde. Le cron tourne bien chaque nuit (journald, 03:00 UTC).
+- `/mnt/backups_satisfactory` **devrait** être le partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
+  `credentials=/etc/.smbcredentials`, `nofail`), mais **le montage échoue depuis le redémarrage du 2026-09-22** (« bad option »,
+  puis `STATUS_LOGON_FAILURE` aux démarrages du 2026-12-17 : identifiants refusés par le NAS). À cause de `nofail`, rien ne
+  le signale : le cron (qui tourne bien chaque nuit, 03:00 UTC) écrit sur le disque de la VM, sous le point de montage.
+  **À corriger** : identifiants, mise de côté de la copie locale, montage, rattrapage `rsync -a` sans `--delete`, garde-fou
+  `mountpoint -q` dans le script. Constat du 2026-12-21.
 - **Inconnues à demander** : le dossier `saved`
   existe-t-il pour les serveurs `robtme` (stack Mario) ; la destination accepte-t-elle les liens physiques (CIFS parfois non).
 - Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
