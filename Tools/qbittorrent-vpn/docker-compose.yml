@@ -44,6 +44,7 @@ services:
       VPN_PORT_FORWARDING: "on"
       PORT_FORWARD_ONLY: "on"
       UPDATER_PERIOD: "24h"   # rafraîchit la liste de serveurs (enregistrée dans /gluetun/servers.json)
+      UPDATER_MIN_RATIO: "0.5"   # le défaut (0.8) refuse la mise à jour dès que PIA retire des serveurs
       HTTP_CONTROL_SERVER_ADDRESS: ":8000"
       HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"basic","username":"${GLUETUN_CONTROL_USER:?GLUETUN_CONTROL_USER manquant (KeePass)}","password":"${GLUETUN_CONTROL_PASSWORD:?GLUETUN_CONTROL_PASSWORD manquant (KeePass)}"}'
 
