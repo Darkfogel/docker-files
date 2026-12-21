@@ -39,8 +39,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## Décisions prises
 
 1. **Tout consolider sur diaspola** (NPM, UniFi, un seul Portainer). Shangrila et pogrom seront vidées puis
-   éteintes, conservées intactes 2 à 3 semaines. Alternative non retenue : 2 VMs (infra + jeux). Risque connu :
-   diaspola devient un point unique (Pi-hole inclus) ; planifier les redémarrages hors des heures d'usage.
+   éteintes, conservées intactes 2 à 3 semaines. Risque connu : diaspola devient un point unique (Pi-hole inclus) ;
+   planifier les redémarrages hors des heures d'usage.
+   **Révisé le 2026-12-21** : à terme, **deux hôtes Docker** (diaspola + pogrom, gardée ou remontée sous le même nom,
+   même configuration que diaspola) pour mettre à jour un hôte à la fois et basculer les stacks. D'abord la
+   consolidation sur diaspola ; le multi-hôte sera revu après (voir Projets futurs). D'ici là, garder les choix
+   compatibles : noms DNS `*.int.zenobia.ca` plutôt qu'IP, données en volumes nommés.
 2. **Git comme source de vérité** (ce dépôt), stacks déployées par Portainer (*Add stack → Repository*), nom de
    stack identique à celui d'aujourd'hui.
 3. **Volumes nommés, tous `external: true`** : un volume manquant doit faire échouer le déploiement, jamais
@@ -185,12 +189,39 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
   `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
-- **UniFi** : la version exacte du contrôleur est inconnue (`UNIFI_TAG` à renseigner), Mongo reste en 3.6 (ancien,
-  ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
-  « Inform Host ».
-- **Pi-hole** : on ne sait pas s'il sert de DNS à tout le réseau (si oui, coupure à chaque redémarrage de diaspola).
+- **UniFi** (relevé sur pogrom le 2026-12-21) : contrôleur **9.5.21**, image `jacobalberty/unifi:latest` =
+  `sha256:e21d932b36ceca1f3cfadb021f207016659bc8f7a59cd1b0d6ecf7ecd7067383` (2025-10-14), Mongo `mongo:3.6` =
+  `sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d` (ne pas changer pendant la migration).
+  Stack `unifi_controller_stack` (`/data/compose/11`), volumes `unifi_controller_stack_*` (db 586 Mo, data 248 Ko),
+  sauvegardes `.unf` hebdomadaires dans `/data/compose/11/backup/autobackup`. **Inform Host Override =
+  `unifi.int.zenobia.ca`** depuis le 2026-12-21 (enregistrement local dans Pi-hole → 192.168.0.64 ; à passer à .65
+  après la migration, rien à changer sur les équipements). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
+  (192.168.0.1, résolveur `127.0.0.1` = son dnsmasq), USW 16 PoE, Nano HD. Secours si un équipement perd le contrôleur :
+  SSH sur l'équipement, `set-inform http://192.168.0.64:8080/inform`.
+  `config.gateway.json` versionné dans `Tools/unifi/` (il n'est pas dans les `.unf`), copie active dans
+  `sites/default/` du volume de données (ancien : `.bak-2026-12-21`). Pas de *Force Provision* dans l'interface 9.5 :
+  modifier un réglage de l'USG, ou appliquer à la main en SSH (`configure` / `set service dns forwarding options …` /
+  `commit`, sans `save`).
+- **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Prévu :
+  zone locale `int.zenobia.ca` dans Pi-hole, l'USG lui transmet seulement ce domaine (`server=/int.zenobia.ca/…`).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
   qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
+
+## Projets futurs (hors migration, à discuter un autre jour)
+
+- **Domaine AD `zenobia.local`** (192.168.0.50 = Synology DS920, .51) : ne sert plus qu'aux droits du NAS. Revoir la
+  sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
+- **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
+- **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
+  Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
+- **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01).
+- **Deuxième hôte Docker** (décision 1 révisée) : pogrom gardée ou remontée (Photon 5 neuve recommandée), même
+  config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
+  l'USG ; UniFi et NPM déplacés par copie de volumes (ou IP flottante keepalived/VRRP plus tard) ; script de
+  déplacement de volumes dans `scripts/` ; un seul Portainer, agent sur l'autre hôte. Limite : même ESXi.
+- **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
+- **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
+- **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
 
 ## Sauvegardes (point sensible)
 
