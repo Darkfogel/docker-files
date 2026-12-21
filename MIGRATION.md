@@ -60,7 +60,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 ## 3. Phase 1 — Stacks sans migration de données (diaspola)
 
 Ordre conseillé (du moins critique au plus critique) : `porkbun-ddns` (après avoir compris sa boucle de
-redémarrage), `audiobookshelf-01`, `mineos`, puis les quatre
+redémarrage), `audiobookshelf-01`, puis les quatre
 stacks Satisfactory (une à la fois, hors des heures de jeu).
 
 Pour chaque stack :
@@ -87,7 +87,7 @@ Pour chaque stack :
 Cas particuliers :
 - **Zomboid** : retiré le 2026-12-20 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **minecraft-ben-01 et subnautica-phil** : retirées le 2026-12-19 (pas de bascule) : voir §8 pour l'archive et le retrait.
-- **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
+- **MineOS** : retiré le 2026-12-21 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **Satisfactory Chef, Enfants, JC** : basculées sur `main` (Chef et Enfants le 2026-12-20, JC le 2026-12-21).
   `satisfactory-1.2` a été recréé depuis son propre service, sur le même volume, avec `STEAMBETA=true`.
 - **audiobookshelf-01** : vérifier les noms réels des volumes (`docker volume ls | grep audiobooks`).
@@ -163,6 +163,7 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 | `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01` | diaspola | Minecraft Ben retiré le 2026-12-19 (+ deux anciens conteneurs arrêtés) : exporter les trois, puis supprimer |
 | `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` | diaspola | Subnautica Phil retiré le 2026-12-19 : exporter (config = monde ; gamefiles = installation du jeu copiée), puis supprimer |
 | `zomboid-01`, `zomboid_gamefiles` | diaspola | Zomboid retiré le 2026-12-20 : exporter `zomboid-01` sans `Logs/` (14 Go de logs de la boucle ; le reste ≈ 215 Mo) ; gamefiles = installation du jeu, non archivée ; supprimer au plus tôt le 2027-01-10 |
+| `mineos-01` + réseau macvlan `minecraft_default` | diaspola | MineOS retiré le 2026-12-21 : archive `mineos-01-2026-12-21.tgz` ; supprimer volume et réseau au plus tôt le 2027-01-11 |
 | `barotrauma-phil-01` | diaspola | serveur arrêté depuis 14 mois : exporter |
 | 12 volumes à nom de hash (6 à l'audit du 2026-12-17) | diaspola | `docker volume ls -f dangling=true` ; dater avec `docker volume inspect -f '{{.CreatedAt}} {{.Name}}'` |
 | `unifi-controller_*` (8) et 3 hashs | pogrom | ancien déploiement : la stack active utilise `unifi_controller_stack_*` |
@@ -299,7 +300,7 @@ compose sur diaspola :
 Une seule commande sur diaspola, sans git (le dépôt est public ; le plugin Compose n'est pas installé sur Photon OS,
 la validation tourne dans l'image `docker:cli`). Remplacer `<branche>` (ex. `main`) :
 ```bash
-docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e MINEOS_IP=192.168.0.250 -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
+docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
 ```
 Valeurs factices pour les variables obligatoires : seule la syntaxe est testée, pas l'existence des volumes
 `external`. Validé le 2026-12-19 sur `chore/centralisation-homelab` : 15 fichiers OK.
@@ -351,5 +352,5 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | non (éditeur web, `/data/compose/87`) | nouveau fichier : recréer (§4) |
 | unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
 | zomboid | `Games/_archive/ProjectZomboid/` | non (docker run) | **retiré le 2026-12-20** : conteneur supprimé sans ses volumes ; volumes à supprimer au plus tôt le 2027-01-10 |
-| mineos | `Games/Minecraft/MineOS/docker-compose.yml` | non | G4 |
+| mineos | `Games/_archive/MineOS/` | non (docker run) | **retiré le 2026-12-21** : conteneur supprimé sans son volume ; volume et réseau macvlan à supprimer au plus tôt le 2027-01-11 |
 | *(CLI)* portainer | `Infra/portainer/docker-compose.yml` | non (docker run) | §7, hors Portainer |

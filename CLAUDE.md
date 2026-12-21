@@ -10,6 +10,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 |---|---|---|
 | **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `DS920-Sources/docker/archives/` (`/var/lib/docker/volumes/DS920-Sources/_data/docker/archives`) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
 | **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
+| **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **à supprimer** sans `-v`) ; archive `mineos-01-2026-12-21.tgz` (671 Mo, mondes MinecraftBen2024 et ServerBen2024) **à faire et vérifier** dans `DS920-Sources/docker/archives/` |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -28,7 +29,7 @@ Après chaque action faite : la retirer de ce tableau.
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
-Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
+Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
 Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
@@ -145,7 +146,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, mineos,
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi,
    pihole). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
@@ -178,9 +179,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
   « Inform Host ».
 - **Pi-hole** : on ne sait pas s'il sert de DNS à tout le réseau (si oui, coupure à chaque redémarrage de diaspola).
-- **MineOS** : IP du conteneur à relever (`MINEOS_IP`), réseau macvlan `minecraft_default` (parent `eth0`,
-  192.168.0.0/24) à recréer à la main en cas de reconstruction. Réglages ESXi du groupe de ports (promiscuous,
-  forged transmits) non vérifiés.
+- **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
+  qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
 
 ## Sauvegardes (point sensible)
 
@@ -224,10 +224,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 ```
 Games/
-  Minecraft/MineOS/               docker-compose.yml (+ .env.example)
   Satisfactory/Servers-{Mario,JC,Enfants}/   servers-docker-compose.yml
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
-  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid (retirées, ne pas déployer)
+  _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid, MineOS (retirées, ne pas déployer)
 Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)
