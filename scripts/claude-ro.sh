@@ -11,7 +11,7 @@
 #   - La commande est découpée en arguments par xargs (guillemets gérés), PUIS exécutée directement,
 #     SANS shell : `;`, `|`, `$( )`, `>`… restent du texte passé en argument, jamais interprété.
 #   - Seule une liste blanche de commandes et de sous-commandes en lecture est acceptée.
-#   - La sortie est filtrée : les valeurs qui ressemblent à des secrets (KEY, PASS, SECRET, TOKEN) sont masquées.
+#   - La sortie est filtrée : les valeurs qui ressemblent à des secrets (KEY, PASS, PW, PWD, SECRET, TOKEN, AUTH, CREDENTIAL) sont masquées.
 #   - Chaque commande (acceptée ou refusée) est journalisée : journalctl -t claude-ro
 set -f -o pipefail
 export LC_ALL=C.UTF-8 2>/dev/null
@@ -80,4 +80,4 @@ esac
 
 log "OK : $cmd"
 # Exécution directe (pas de shell) ; masquage des secrets dans la sortie
-"${a[@]}" 2>&1 | sed -E 's/([A-Za-z0-9_.-]*(key|pass|passwd|password|secret|token)[A-Za-z0-9_.-]*(=|":[[:space:]]*"|:[[:space:]]+))[^"[:space:],]+/\1***/Ig'
+"${a[@]}" 2>&1 | sed -E 's/([A-Za-z0-9_.-]*(key|pass|passwd|password|secret|token|pw|pwd|auth|credential)[A-Za-z0-9_.-]*(=|":[[:space:]]*"|:[[:space:]]+))[^"[:space:],]+/\1***/Ig'
