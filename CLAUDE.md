@@ -77,6 +77,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
+- **Satisfactory sur `main`** : Chef et Enfants redéployées depuis `main` le 2026-12-20 vers 02:50 UTC (déduit des
+  conteneurs : `stop_grace_period` 60 s, propre à `main` ; `satisfactory-1.2` recréé depuis son propre service,
+  même volume, `STEAMBETA=true`) ; JC basculée le 2026-12-21 (vérifié : healthy, jeu 1.2.6, image locale `:latest`
+  `6466a56…` au lieu de celle de 2025-09). **Plus aucune stack ne suit `satisfactory-poc`** (à confirmer d'un coup
+  d'œil dans Portainer pour Chef et Enfants avant de supprimer la branche). Reste sur `feature/infra-traefik-ddns` : pihole.
 - Travail en cours sur des branches `chore/...` ou `feature/...`, fusionnées dans `main` par PR.
 - Valider tout compose avant de pousser : la commande de MIGRATION.md §11 G2 sur diaspola (le plugin `docker compose`
   n'est pas installé sur Photon OS : elle utilise l'image `docker:cli`). Docker n'est pas
@@ -148,7 +153,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
-| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; conteneur actuel à retirer (sans volume) avant la bascule |
+| `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
 | Tous | images `:latest`, pas encore épinglées par digest |
 
 ## Problèmes ouverts (non résolus)
@@ -175,7 +180,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `scripts/backup-targets.conf`. Les cibles préfixées par `?` sont facultatives.
 - **Non vérifié** : le script n'a été testé qu'avec un faux `rsync` (le vrai n'était pas installé). Les liens
   physiques et le comportement face aux suppressions n'ont **pas** été validés. Lancer à la main une première fois.
-- **Inconnues à demander** : où pointe `/mnt/backups_satisfactory` (disque de la VM ? NAS ?) ; le dossier `saved`
+- `/mnt/backups_satisfactory` est **sur le disque racine de la VM** (`findmnt` vide, même système que `/`, vérifié le
+  2026-12-21) : une perte de la VM emporte aussi la sauvegarde. Le cron tourne bien chaque nuit (journald, 03:00 UTC).
+- **Inconnues à demander** : le dossier `saved`
   existe-t-il pour les serveurs `robtme` (stack Mario) ; la destination accepte-t-elle les liens physiques (CIFS parfois non).
 - Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
   sauvegarde des VMs dans ESXi, sauvegarde Portainer (*Settings → Backup*), test de restauration.
