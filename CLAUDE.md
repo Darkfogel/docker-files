@@ -146,8 +146,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi,
-   pihole). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : unifi,
+   pihole ; qbittorrent-vpn fait le 2026-12-21, images épinglées). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.

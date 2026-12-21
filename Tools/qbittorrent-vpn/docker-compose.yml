@@ -1,44 +1,74 @@
 # Stack Portainer : arch-qbittorrent   (VM diaspola)
-# qBittorrent sort par le VPN de Gluetun : il partage son réseau (network_mode: service:gluetun).
-# Données : volume qbittorrent_config, à créer depuis l'ancien dossier relatif (MIGRATION.md §4).
-# À COMPLÉTER depuis la stack actuelle : variables VPN de gluetun (fournisseur, identifiants…)
-#   et variables de qbittorrent (PUID/PGID, etc.). Secrets : à saisir dans Portainer, jamais dans Git.
-# Port web : 8080 par défaut. Passer QBT_WEBUI_PORT=8081 AVANT de déployer UniFi (qui a besoin du 8080).
+# qBittorrent sort par le VPN de Gluetun (PIA, OpenVPN) : il partage son réseau (network_mode: service:gluetun).
+# Configuration reprise de l'ancienne stack (éditeur web, /data/compose/87) et de `docker inspect`, le 2026-12-21.
+# Données : volume qbittorrent_config, créé depuis l'ancien dossier relatif /data/compose/87/config (MIGRATION.md §4).
+#
+# Corrections par rapport à l'ancienne stack :
+#   - SERVER_REGIONS était posé sur qbittorrent (sans effet) : déplacé sur gluetun. Le VPN sortait par Sydney.
+#   - HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE était entouré d'apostrophes littérales (forme liste) : JSON propre ici.
+#     qBittorrent ne recevait pas le port redirigé (« No valid forwarded port in gluetun API response »).
+#   - FIREWALL_OUTBOUND_SUBNETS=192.168.1.0/24 (mauvais sous-réseau, et absent du conteneur en service) : retiré.
+#   - ./etc/localtime (dossier relatif, pas le fichier de l'hôte) : remplacé par TZ.
+#   - Interface web publiée sur 8081 (décision 6 : UniFi a besoin du 8080 sur diaspola).
+#
+# Secrets (Portainer > Environment variables, source KeePass, entrée « arch-qbittorrent ») :
+#   OPENVPN_USER, OPENVPN_PASSWORD, GLUETUN_CONTROL_USER, GLUETUN_CONTROL_PASSWORD,
+#   QBITTORRENT_WEBUI_USER, QBITTORRENT_WEBUI_PASSWORD.
+#   GLUETUN_CONTROL_* sert aux deux côtés : le serveur de contrôle de gluetun et le client dans qBittorrent.
+#   Pas de guillemet (") dans GLUETUN_CONTROL_* : ils sont insérés dans du JSON.
 services:
   gluetun:
-    image: qmcgaw/gluetun:latest   # épingler (digest) : scripts/running-digests.sh
+    image: qmcgaw/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa   # image en service (2026-12-01)
     container_name: gluetun
     restart: unless-stopped
+    stop_grace_period: 30s
     cap_add:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
     ports:
       - "8001:8000/tcp"                      # serveur de contrôle de gluetun
-      - "${QBT_WEBUI_PORT:-8080}:8080/tcp"   # interface web de qBittorrent
+      - "${QBT_WEBUI_PORT:-8081}:8080/tcp"   # interface web de qBittorrent (8080 dans le conteneur)
     environment:
       TZ: ${TZ:-America/Toronto}
-      # TODO : VPN_SERVICE_PROVIDER, identifiants, serveurs… (stack actuelle)
+      VPN_SERVICE_PROVIDER: private internet access
+      VPN_TYPE: openvpn
+      OPENVPN_USER: ${OPENVPN_USER:?OPENVPN_USER manquant (KeePass)}
+      OPENVPN_PASSWORD: ${OPENVPN_PASSWORD:?OPENVPN_PASSWORD manquant (KeePass)}
+      SERVER_REGIONS: ${VPN_REGION:-CA Montreal}
+      VPN_PORT_FORWARDING: "on"
+      PORT_FORWARD_ONLY: "on"
+      HTTP_CONTROL_SERVER_ADDRESS: ":8000"
+      HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"basic","username":"${GLUETUN_CONTROL_USER:?GLUETUN_CONTROL_USER manquant (KeePass)}","password":"${GLUETUN_CONTROL_PASSWORD:?GLUETUN_CONTROL_PASSWORD manquant (KeePass)}"}'
 
   qbittorrent:
-    image: binhex/arch-qbittorrent:latest   # épingler (digest) : scripts/running-digests.sh
+    image: binhex/arch-qbittorrent@sha256:5445615c264c51839d462d8204f578bb849053fe19d7fea0ca4936f5c815f335   # image en service (2026-11-26)
     container_name: arch-qbittorrent
     restart: unless-stopped
+    stop_grace_period: 30s
     network_mode: "service:gluetun"
     depends_on:
       gluetun:
         condition: service_healthy
     environment:
       TZ: ${TZ:-America/Toronto}
-      # TODO : PUID, PGID, WEBUI_PORT, LAN_NETWORK… (stack actuelle)
+      PUID: "0"
+      PGID: "0"
+      WEBUI_PORT: "8080"
+      GLUETUN_INCOMING_PORT: "yes"
+      GLUETUN_CONTROL_SERVER_PORT: "8000"
+      GLUETUN_CONTROL_SERVER_USERNAME: ${GLUETUN_CONTROL_USER:?GLUETUN_CONTROL_USER manquant (KeePass)}
+      GLUETUN_CONTROL_SERVER_PASSWORD: ${GLUETUN_CONTROL_PASSWORD:?GLUETUN_CONTROL_PASSWORD manquant (KeePass)}
+      QBITTORRENT_WEBUI_USER: ${QBITTORRENT_WEBUI_USER:?QBITTORRENT_WEBUI_USER manquant (KeePass)}
+      QBITTORRENT_WEBUI_PASSWORD: ${QBITTORRENT_WEBUI_PASSWORD:?QBITTORRENT_WEBUI_PASSWORD manquant (KeePass)}
     volumes:
       - qbittorrent_config:/config
       - DS920-Media:/media
       - DS920-Sources:/sources
-      - /etc/localtime:/etc/localtime:ro
 
 volumes:
   qbittorrent_config:
+    name: qbittorrent_config
     external: true
   DS920-Media:
     external: true
