@@ -1,23 +1,30 @@
-# Stack Portainer : unifi   (cible : diaspola ; actuellement stack `unifi_controller_stack` sur pogrom)
-# Reprend la structure observée sur pogrom (contrôleur + MongoDB 3.6 + conteneur de logs).
-# Données : NOUVEAUX volumes, alimentés par une restauration de sauvegarde .unf (MIGRATION.md §6).
-# UNIFI_TAG est OBLIGATOIRE : mettre la version EXACTE du contrôleur actuel, sans la changer pendant la migration.
-# Prérequis : port 8080 libre sur l'hôte (qBittorrent : QBT_WEBUI_PORT=8081) et réseau `proxy`.
-# À VÉRIFIER : les variables DB_URI / STATDB_URI doivent correspondre à celles de la stack actuelle.
+# Stack Portainer : unifi   (cible : diaspola ; actuellement stack `unifi_controller_stack` sur pogrom, /data/compose/11)
+# Reprend le compose jacobalberty/unifi-docker déployé sur pogrom (contrôleur + MongoDB 3.6 + conteneur de logs).
+# Images : les MÊMES que sur pogrom (relevé du 2026-12-21), épinglées par digest. Contrôleur 9.5.21 : ne pas changer
+# de version ni de Mongo pendant la migration.
+# Données : NOUVEAUX volumes (external, à créer avant le déploiement), alimentés par la restauration d'une
+# sauvegarde .unf (MIGRATION.md §6). config.gateway.json (USG) : copié depuis Tools/unifi/ dans le volume unifi_data.
+# Équipements : Inform Host = unifi.int.zenobia.ca (Pi-hole) ; la bascule se fait en changeant cet enregistrement.
+# Prérequis : port 8080 libre sur l'hôte (qBittorrent sur 8081), réseau `proxy`.
 services:
   mongo:
-    image: mongo:3.6   # ancienne, mais c'est la version de l'installation actuelle : ne pas changer pendant la migration
+    image: mongo:3.6@sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d   # 3.6.23
     restart: unless-stopped
+    stop_grace_period: 60s
     volumes:
-      - db:/data/db
-      - dbcfg:/data/configdb
+      - unifi_db:/data/db
+      - unifi_dbcfg:/data/configdb
     networks:
       - unifi
 
   controller:
-    image: jacobalberty/unifi:${UNIFI_TAG:?Renseigner UNIFI_TAG avec la version actuelle du contrôleur}
+    image: jacobalberty/unifi@sha256:e21d932b36ceca1f3cfadb021f207016659bc8f7a59cd1b0d6ecf7ecd7067383   # 9.5.21 (ex-:latest du 2025-10-14)
     init: true
+    user: unifi
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     restart: unless-stopped
+    stop_grace_period: 60s
     depends_on:
       - mongo
     ports:
@@ -25,45 +32,54 @@ services:
       - "10001:10001/udp"   # découverte des équipements
       - "8080:8080/tcp"     # inform : communication des équipements
       - "8443:8443/tcp"     # interface web
-      - "8843:8843/tcp"
-      - "8880:8880/tcp"
-      - "6789:6789/tcp"
+      - "8843:8843/tcp"     # portail invité HTTPS
+      - "8880:8880/tcp"     # portail invité HTTP
+      - "6789:6789/tcp"     # test de débit mobile
     environment:
       TZ: ${TZ:-America/Toronto}
       DB_URI: mongodb://mongo/unifi
       STATDB_URI: mongodb://mongo/unifi_stat
-      UNIFI_DB_NAME: unifi
+      DB_NAME: unifi
     volumes:
-      - dir:/unifi
-      - data:/unifi/data
-      - log:/unifi/log
-      - cert:/unifi/cert
-      - init:/unifi/init.d
-      - run:/var/run/unifi
-      - backup:/unifi/data/backup
+      - unifi_dir:/unifi
+      - unifi_data:/unifi/data
+      - unifi_log:/unifi/log
+      - unifi_cert:/unifi/cert
+      - unifi_init:/unifi/init.d
+      - unifi_run:/var/run/unifi
+      - unifi_backup:/unifi/data/backup
     networks:
       - unifi
       - proxy
 
   logs:
-    image: bash
+    image: bash@sha256:ae4668c2560999e65e89532cd2ad1b6688bb23298189f0bd229ef80fa4bd0831
     restart: unless-stopped
     depends_on:
       - controller
     command: bash -c 'tail -F /unifi/log/*.log'
     volumes:
-      - log:/unifi/log
+      - unifi_log:/unifi/log
 
 volumes:
-  db:
-  dbcfg:
-  dir:
-  data:
-  log:
-  cert:
-  init:
-  run:
-  backup:
+  unifi_db:
+    external: true
+  unifi_dbcfg:
+    external: true
+  unifi_dir:
+    external: true
+  unifi_data:
+    external: true
+  unifi_log:
+    external: true
+  unifi_cert:
+    external: true
+  unifi_init:
+    external: true
+  unifi_run:
+    external: true
+  unifi_backup:
+    external: true
 
 networks:
   unifi:
