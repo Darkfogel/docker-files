@@ -108,6 +108,11 @@ docker stop arch-qbittorrent gluetun
 docker volume create qbittorrent_config && docker run --rm -v /data/compose/87/config:/from:ro -v qbittorrent_config:/to alpine sh -c 'cp -a /from/. /to/ && du -sh /from /to'
 # Stacks → arch-qbittorrent → Remove (sans volumes), puis recréer depuis Git avec les 6 secrets (KeePass)
 ```
+Liste de serveurs de gluetun (volume `gluetun_data`, à créer et remplir **avant** le déploiement ; celle de l'image
+était périmée : échec à Montréal, redirection de port en échec à Toronto) :
+```bash
+docker volume create gluetun_data && docker run --rm -v gluetun_data:/gluetun qmcgaw/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa update -enduser -providers "private internet access"
+```
 Le compose de `main` publie l'interface web sur **8081** (décision 6) et corrige l'ancienne stack : région VPN
 sur gluetun (elle était sur qBittorrent, le VPN sortait par Sydney), JSON d'authentification du serveur de contrôle
 sans apostrophes (qBittorrent ne recevait pas le port redirigé), `FIREWALL_OUTBOUND_SUBNETS` erroné retiré,
