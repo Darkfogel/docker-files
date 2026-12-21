@@ -140,8 +140,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi, mineos,
-   pihole). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : qbittorrent-vpn, unifi,
+   pihole ; mineos fait le 2026-12-21, image épinglée par digest). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
@@ -173,7 +173,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   ne pas changer pendant la migration). Les équipements pointent vers l'IP de pogrom : réutiliser cette IP ou régler
   « Inform Host ».
 - **Pi-hole** : on ne sait pas s'il sert de DNS à tout le réseau (si oui, coupure à chaque redémarrage de diaspola).
-- **MineOS** : IP du conteneur à relever (`MINEOS_IP`), réseau macvlan `minecraft_default` (parent `eth0`,
+- **MineOS** : IP du conteneur 192.168.0.201, MAC f2:3d:49:64:ec:86 (relevées le 2026-12-21, reprises dans le compose) ;
+  conteneur créé en `docker run` (pas de projet Compose) ; réseau macvlan `minecraft_default` (parent `eth0`,
   192.168.0.0/24) à recréer à la main en cas de reconstruction. Réglages ESXi du groupe de ports (promiscuous,
   forged transmits) non vérifiés.
 

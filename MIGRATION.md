@@ -87,7 +87,8 @@ Pour chaque stack :
 Cas particuliers :
 - **Zomboid** : retiré le 2026-12-20 (pas de bascule) : voir §8 pour l'archive et le retrait.
 - **minecraft-ben-01 et subnautica-phil** : retirées le 2026-12-19 (pas de bascule) : voir §8 pour l'archive et le retrait.
-- **MineOS** : renseigner `MINEOS_IP` avec l'adresse relevée au §2.
+- **MineOS** : conteneur `docker run` (comme l'ancien Zomboid). IP 192.168.0.201 et MAC reprises dans le compose ;
+  secrets `MINEOS_PW` et `USER_PASSWORD` dans Portainer (KeePass). Supprimer `Mineos-01` (sans `-v`) puis *Add stack* `mineos`.
 - **Satisfactory Chef, Enfants, JC** : basculées sur `main` (Chef et Enfants le 2026-12-20, JC le 2026-12-21).
   `satisfactory-1.2` a été recréé depuis son propre service, sur le même volume, avec `STEAMBETA=true`.
 - **audiobookshelf-01** : vérifier les noms réels des volumes (`docker volume ls | grep audiobooks`).
@@ -299,7 +300,7 @@ compose sur diaspola :
 Une seule commande sur diaspola, sans git (le dépôt est public ; le plugin Compose n'est pas installé sur Photon OS,
 la validation tourne dans l'image `docker:cli`). Remplacer `<branche>` (ex. `main`) :
 ```bash
-docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e MINEOS_IP=192.168.0.250 -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
+docker run --rm -e APIKEY=x -e SECRETAPIKEY=x -e MINEOS_PW=x -e USER_PASSWORD=x -e UNIFI_TAG=test docker:cli sh -c 'wget -qO- https://codeload.github.com/Darkfogel/docker-files/tar.gz/refs/heads/<branche> | tar xz -C /tmp && cd /tmp/docker-files-* && for f in $(find . -name "*docker-compose*.yml" ! -path "*/_archive/*" | sort); do docker compose -f "$f" config -q && echo "OK $f" || echo "ERREUR $f"; done'
 ```
 Valeurs factices pour les variables obligatoires : seule la syntaxe est testée, pas l'existence des volumes
 `external`. Validé le 2026-12-19 sur `chore/centralisation-homelab` : 15 fichiers OK.

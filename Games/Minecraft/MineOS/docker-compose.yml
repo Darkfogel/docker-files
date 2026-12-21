@@ -1,20 +1,32 @@
 # Conteneur Mineos-01   (VM diaspola)   -   à déployer comme stack `mineos`
-# Réseau macvlan existant `minecraft_default` : le conteneur a sa propre adresse IP sur le LAN,
-#   les ports se joignent donc directement sur cette IP (aucune publication de ports n'est nécessaire).
-# MINEOS_IP : l'IP actuelle se lit avec
-#   docker inspect Mineos-01 --format '{{.NetworkSettings.Networks.minecraft_default.IPAddress}}'
-# Image ancienne (4 ans au dernier audit) : à surveiller.
-# À COMPLÉTER depuis la configuration actuelle : variables de l'image (utilisateur, mot de passe…).
+# Ce conteneur n'appartenait à aucun projet Compose (créé à la main, `docker run`) : le remplacer par cette stack
+#   recrée le conteneur ; les données sont dans le volume `mineos-01` (conservé).
+# Configuration relevée par `docker inspect Mineos-01` le 2026-12-21.
+#
+# Réseau macvlan existant `minecraft_default` (parent eth0, 192.168.0.0/24) : le conteneur a sa propre IP sur le LAN,
+#   les ports (8443 interface web, 25565 jeu…) se joignent directement sur cette IP, sans publication de ports.
+#   IP et adresse MAC reprises telles quelles (192.168.0.201, f2:3d:49:64:ec:86) : les clients et le routeur
+#   continuent de voir la même machine.
+#
+# Image ÉPINGLÉE sur le digest en service (image du 2022-04-25, projet peu maintenu) : ne pas changer pendant la migration.
+#
+# Secrets (Portainer > Environment variables, source KeePass, entrée « mineos ») : MINEOS_PW, USER_PASSWORD.
+#   USER_NAME / USER_PASSWORD : variables de l'image (compte de connexion à l'interface web).
+#   MINEOS_UN / MINEOS_PW : présentes dans le conteneur actuel, reprises à l'identique.
 services:
   mineos:
-    image: hexparrot/mineos:latest   # épingler (digest) : scripts/running-digests.sh
+    image: hexparrot/mineos@sha256:247be835fbdc48932e92dc3dee9e2a9fcee5fa877ce5cbb0edf7abda6f0323f5
     container_name: Mineos-01
+    hostname: mineos-01
     restart: unless-stopped
+    mac_address: "f2:3d:49:64:ec:86"
     networks:
       minecraft_default:
-        ipv4_address: ${MINEOS_IP:?Renseigner MINEOS_IP (IP actuelle du conteneur)}
-    # environment:
-    #   TODO : variables actuelles
+        ipv4_address: ${MINEOS_IP:-192.168.0.201}
+    environment:
+      MINEOS_UN: mc
+      MINEOS_PW: ${MINEOS_PW:?MINEOS_PW manquant (KeePass)}
+      USER_PASSWORD: ${USER_PASSWORD:?USER_PASSWORD manquant (KeePass)}
     volumes:
       - mineos-01:/var/games/minecraft
 
