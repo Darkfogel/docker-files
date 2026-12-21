@@ -193,10 +193,15 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `sha256:e21d932b36ceca1f3cfadb021f207016659bc8f7a59cd1b0d6ecf7ecd7067383` (2025-10-14), Mongo `mongo:3.6` =
   `sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d` (ne pas changer pendant la migration).
   Stack `unifi_controller_stack` (`/data/compose/11`), volumes `unifi_controller_stack_*` (db 586 Mo, data 248 Ko),
-  sauvegardes `.unf` hebdomadaires dans `/data/compose/11/backup/autobackup`. Inform Host Override = 192.168.0.64
-  (à remplacer par `unifi.int.zenobia.ca`). Équipements : USG-Pro-4 (192.168.0.1), USW 16 PoE, Nano HD.
-  `config.gateway.json` existant (redirections DNS `zenobia.local` et `fogel.diskstation.me` vers 192.168.0.50/.51,
-  puis 1.0.0.1/1.1.1.1) : à versionner, il n'est pas dans les `.unf`.
+  sauvegardes `.unf` hebdomadaires dans `/data/compose/11/backup/autobackup`. **Inform Host Override =
+  `unifi.int.zenobia.ca`** depuis le 2026-12-21 (enregistrement local dans Pi-hole → 192.168.0.64 ; à passer à .65
+  après la migration, rien à changer sur les équipements). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
+  (192.168.0.1, résolveur `127.0.0.1` = son dnsmasq), USW 16 PoE, Nano HD. Secours si un équipement perd le contrôleur :
+  SSH sur l'équipement, `set-inform http://192.168.0.64:8080/inform`.
+  `config.gateway.json` versionné dans `Tools/unifi/` (il n'est pas dans les `.unf`), copie active dans
+  `sites/default/` du volume de données (ancien : `.bak-2026-12-21`). Pas de *Force Provision* dans l'interface 9.5 :
+  modifier un réglage de l'USG, ou appliquer à la main en SSH (`configure` / `set service dns forwarding options …` /
+  `commit`, sans `save`).
 - **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Prévu :
   zone locale `int.zenobia.ca` dans Pi-hole, l'USG lui transmet seulement ce domaine (`server=/int.zenobia.ca/…`).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
