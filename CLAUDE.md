@@ -154,6 +154,9 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   démarrage** (le corriger à la main via `docker exec` ne tient pas). Un conteneur neuf sur `bridge` reçoit 8.8.8.8 et
   marche. Correctif : recréer le conteneur (idéalement en stack, DNS interne `127.0.0.11`). Contrôle :
   `docker exec <c> sh -c 'cat /etc/resolv.conf; getent hosts steamcdn-a.akamaihd.net || echo DNS-KO'`.
+- **`init: true` casse les images anciennes sur diaspola** (constaté le 2026-12-21 avec `jacobalberty/unifi` 9.5.21) :
+  le `docker-init` fourni par Photon (Docker 29) est lié à glibc 2.34 ; une image dont la glibc est plus ancienne
+  boucle sur « /sbin/docker-init: … GLIBC_2.34 not found ». Retirer `init: true` (ou utiliser un init de l'image).
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
