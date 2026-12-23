@@ -1,12 +1,8 @@
 # Stack Portainer : porkbun-ddns   (VM diaspola)
-# ATTENTION : au dernier audit, ce conteneur était en boucle de redémarrage (Restarting (1)).
-#   Lire `docker logs porkbun-ddns --tail 30` avant de redéployer.
-#   Piste : depuis le commit 800ecee, APIKEY/SECRETAPIKEY n'étaient plus transmises au conteneur
-#   (une variable de stack Portainer n'arrive dans le conteneur que si le compose la référence).
 # Secrets : APIKEY et SECRETAPIKEY à saisir dans Portainer (voir .env.example).
 services:
   porkbun-ddns:
-    image: mietzen/porkbun-ddns:latest   # épingler (digest) : scripts/running-digests.sh
+    image: mietzen/porkbun-ddns:latest@sha256:0de3e186579ffc24632ce079d3c2a7767e51ce65fcbb8c455612fa4ea6f87ee1   # en service le 2026-12-23 (image du 2026-11-01)
     container_name: porkbun-ddns
     restart: unless-stopped
     environment:

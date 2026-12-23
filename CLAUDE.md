@@ -35,7 +35,7 @@ Après chaque action faite : la retirer de ce tableau.
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
 Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
-Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
+Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : build `:edge`).
 
 > Écart à vérifier : l'audit compte Chef ×3, le compose `Servers-Chef` n'en déclare que 2 (`chef-01`, `chef-02`).
 
@@ -179,7 +179,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
-   2026-12-22). Restent les images `:latest` des autres stacks à épingler (`scripts/running-digests.sh`).
+   2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phase restante de `MIGRATION.md` : un seul Portainer.
    Faits : Pi-hole et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22).
 3b. **Revoir les redirections de ports du routeur** (UniFi) : 80/443 → .65 fait, ancienne redirection qBittorrent
@@ -193,12 +193,12 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 
 | Fichier | Point |
 |---|---|
-| `Tools/audiobookshelf` | volumes supposés `audiobookshelf-01_audiobooks-*` (avant : sans nom, préfixés par la stack) : vérifier avec `docker volume ls` ; image `:edge` |
+| `Tools/audiobookshelf` | volumes `audiobookshelf-01_audiobooks-*` (vérifiés le 2026-12-23) ; image `:edge` épinglée : ne pas revenir à une version stable plus ancienne que le build en service (migration de base de données) |
 | `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
-| Tous | images `:latest`, pas encore épinglées par digest |
+| Tous | images épinglées par digest (2026-12-23) ; `renovate.json` prêt mais **Renovate pas encore installé** sur le dépôt GitHub (aucune PR ni *Dependency Dashboard*) : en attendant, mettre à jour à la main |
 
 ## Problèmes ouverts (non résolus)
 
