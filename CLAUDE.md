@@ -13,7 +13,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
 | **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
-| **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; vérifier d'abord que le certificat `*.home.zetegenia.ca` (expire le 2027-01-22) a été **renouvelé par le NPM de diaspola** |
+| **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; certificat `*.home.zetegenia.ca` **renouvelé par le NPM de diaspola le 2026-12-23** (valable jusqu'au 2027-03-23, vérifié), test depuis Internet (4G) fait le 2026-12-23 |
 | **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; vérifier d'abord que les sauvegardes automatiques `.unf` arrivent dans `unifi_backup` sur diaspola |
 
 Après chaque action faite : la retirer de ce tableau.
@@ -167,6 +167,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   bridge : la connexion reste bloquée). Dans NPM, le viser par **nom de conteneur et port interne**
   (`https://pihole:443`, `https://unifi-controller-1:8443`). Les services sur un autre réseau (audiobookshelf,
   qbittorrent, portainer) restent visés par `192.168.0.65:<port>`.
+- **NPM ne recharge pas nginx après un renouvellement automatique** (constaté le 2026-12-23, NPM 2.13.5) : certbot
+  réussit (« all renewals succeeded », nouveau `certN.pem` dans `npm_letsencrypt`), mais nginx sert l'ancien certificat
+  jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochain vers le 2027-02-21) :
+  `docker exec nginx-proxy-manager-app-1 nginx -s reload` (ou *Save* sur une fiche Proxy Host), puis contrôle
+  `echo | openssl s_client -connect 192.168.0.65:443 -servername audiobookshelf.home.zetegenia.ca | openssl x509 -noout -dates`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
