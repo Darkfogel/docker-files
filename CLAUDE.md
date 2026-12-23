@@ -13,6 +13,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
 | **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
+| **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; vérifier d'abord que le certificat `*.home.zetegenia.ca` (expire le 2027-01-22) a été **renouvelé par le NPM de diaspola** |
 | **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; vérifier d'abord que les sauvegardes automatiques `.unf` arrivent dans `unifi_backup` sur diaspola |
 
 Après chaque action faite : la retirer de ce tableau.
@@ -27,7 +28,7 @@ Après chaque action faite : la retirer de ce tableau.
 | VM | Rôle actuel | État |
 |---|---|---|
 | **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, UniFi, Audiobookshelf, DDNS, Portainer | **À jour** |
-| **shangrila** | Nginx Proxy Manager (80/81/443) + agent Portainer 2.33.2 | Docker 23.0.2, MAJ en attente |
+| **shangrila** | agent Portainer 2.33.2 seulement (NPM migré sur diaspola le 2026-12-22, stack arrêtée) | Docker 23.0.2 ; à éteindre après l'échéance |
 | **pogrom** | ancien Portainer + agent 2.33.2 (UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée) | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
@@ -161,6 +162,11 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 - **`init: true` casse les images anciennes sur diaspola** (constaté le 2026-12-21 avec `jacobalberty/unifi` 9.5.21) :
   le `docker-init` fourni par Photon (Docker 29) est lié à glibc 2.34 ; une image dont la glibc est plus ancienne
   boucle sur « /sbin/docker-init: … GLIBC_2.34 not found ». Retirer `init: true` (ou utiliser un init de l'image).
+- **NPM et le réseau `proxy`** (constaté le 2026-12-22) : un service sur le même réseau Docker que NPM (`proxy` :
+  pihole, unifi) n'est **pas** joignable par `192.168.0.65:<port publié>` depuis NPM (pas de *hairpin* sur un même
+  bridge : la connexion reste bloquée). Dans NPM, le viser par **nom de conteneur et port interne**
+  (`https://pihole:443`, `https://unifi-controller-1:8443`). Les services sur un autre réseau (audiobookshelf,
+  qbittorrent, portainer) restent visés par `192.168.0.65:<port>`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
@@ -169,8 +175,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Restent les images `:latest` des autres stacks à épingler (`scripts/running-digests.sh`).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases restantes de `MIGRATION.md` : NPM (shangrila →
-   diaspola), un seul Portainer. Faits : Pi-hole et qBittorrent (volumes nommés), UniFi.
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phase restante de `MIGRATION.md` : un seul Portainer.
+   Faits : Pi-hole et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22).
+3b. **Revoir les redirections de ports du routeur** (UniFi) : 80/443 → .65 fait, ancienne redirection qBittorrent
+   retirée ; inventaire des autres (jeux, etc.) à faire.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
@@ -181,7 +189,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 | Fichier | Point |
 |---|---|
 | `Tools/audiobookshelf` | volumes supposés `audiobookshelf-01_audiobooks-*` (avant : sans nom, préfixés par la stack) : vérifier avec `docker volume ls` ; image `:edge` |
-| `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
+| `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
@@ -212,6 +220,13 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `int.zenobia.ca` dans Pi-hole (*Settings → Local DNS Records*), l'USG lui transmet seulement ce domaine
   (`server=/int.zenobia.ca/192.168.0.65`, `config.gateway.json`). Si Pi-hole tombe, seuls les noms `int.` cessent de
   répondre (dont l'inform UniFi : les équipements continuent de fonctionner).
+  **`home.zetegenia.ca` et tous ses sous-domaines → 192.168.0.65** (NPM) par une seule ligne Pi-hole
+  (`misc.dnsmasq_lines` : `address=/home.zetegenia.ca/192.168.0.65`, 2026-12-22) ; un *Local DNS Record* précis
+  l'emporte sur cette ligne (pour viser une autre IP). L'USG transmet aussi ce domaine à Pi-hole
+  (`server=/home.zetegenia.ca/192.168.0.65`) : tout le LAN joint NPM sans passer par l'adresse publique (l'USG ne fait
+  pas de *hairpin NAT* : depuis le LAN, l'adresse publique donne un délai dépassé). Poste Windows : DNS 192.168.0.65
+  puis 192.168.0.1 (pas 1.1.1.1 : Chrome, DNS sécurisé « par défaut de l'OS », passe alors par Cloudflare en DoH et
+  contourne Pi-hole).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
   qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
 

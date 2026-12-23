@@ -40,7 +40,7 @@ qu'aujourd'hui). Référence Git : `refs/heads/main`.
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | aucune | diaspola |
 | pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` | diaspola |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | `qbittorrent_config`, `gluetun_data` + NAS | diaspola |
-| nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | `npm_data`, `npm_letsencrypt` (à importer) | shangrila → diaspola |
+| nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | `npm_data`, `npm_letsencrypt` | diaspola |
 | unifi | `Tools/unifi/docker-compose.yml` | restauration `.unf` | pogrom → diaspola |
 | *(CLI)* portainer | `Infra/portainer/docker-compose.yml` | `portainer_data` | diaspola |
 
