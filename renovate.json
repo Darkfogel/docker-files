@@ -2,12 +2,22 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "docker:pinDigests"],
   "enabledManagers": ["docker-compose"],
+  "docker-compose": {
+    "managerFilePatterns": ["/(^|/)[^/]*docker-compose[^/]*\\.ya?ml$/"]
+  },
+  "ignorePaths": ["**/_archive/**"],
+  "timezone": "America/Toronto",
   "schedule": ["before 6am on monday"],
   "automerge": false,
   "packageRules": [
     {
       "description": "Serveurs de jeu : aucune mise à jour sans approbation manuelle (un monde peut casser)",
       "matchFileNames": ["Games/**"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "UniFi + Mongo 3.6 : figés pendant la migration (CLAUDE.md, garde-fous) ; approbation manuelle",
+      "matchFileNames": ["Tools/unifi/**"],
       "dependencyDashboardApproval": true
     }
   ]
