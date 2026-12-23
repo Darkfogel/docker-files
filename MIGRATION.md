@@ -254,9 +254,8 @@ adapter `BACKUP_ROOT`, puis `systemctl daemon-reload && systemctl enable --now d
 instantané : le nouveau script écrit dans `<vm>/...` à côté, sans y toucher.
 
 ### À vérifier avant de compter dessus
-1. **Satisfactory « robtme »** (stack Mario) : je ne sais pas si leur dossier `saved` est au même endroit que celui des
-   serveurs `wolveix`. Le script affiche « ignoré : <volume> (saved absent) » dans ce cas : corriger le sous-dossier
-   dans `backup-targets.conf`.
+1. **Satisfactory « robtme »** (stack Mario) : **vérifié le 2026-12-21**, dossier `saved/server` présent comme ailleurs.
+   `robtme/satisfactory-server` est le nouveau nom du projet `wolveix/satisfactory-server` (mêmes images, mêmes digests).
 2. **Destination CIFS (NAS)** : certains montages SMB n'acceptent pas les liens physiques. Le script fonctionne
    quand même (rsync recopie), mais chaque instantané occupe alors la taille complète : le NAS est à 91 %.
 3. **Test de restauration** : copier un instantané dans un volume de test et démarrer un serveur dessus.

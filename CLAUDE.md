@@ -32,7 +32,7 @@ Après chaque action faite : la retirer de ce tableau.
 | **pogrom** | ancien Portainer + agent 2.33.2 (UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée) | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
-Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
+Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1 ; image `robtme/satisfactory-server` partout depuis le 2026-12-23, nouveau nom de `wolveix/...`, même projet et mêmes digests),
 Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
 Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : build `:edge`).

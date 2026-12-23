@@ -1,13 +1,12 @@
 # Stack Portainer : satisfactory-mario   (VM diaspola)
 # Ports : 7901-7909 (jeu, tcp+udp) et 8901-8909 (messagerie) ; port publié = port interne.
 # Données : volumes existants (aucune migration). Ils DOIVENT rester `external: true`.
-# Image robtme (pas wolveix) : vérifier que le dossier `saved` est au même endroit pour les sauvegardes
-#   (scripts/backup-targets.conf).
+# Image : robtme/satisfactory-server = nouveau nom du projet wolveix/satisfactory-server (mêmes images, mêmes digests).
 # satisfactory-mario-05 (test SatisfactoryPlus 1.2, 2026-10) retiré le 2026-12-19 : volume conservé, à archiver
 #   puis supprimer comme les autres orphelins (MIGRATION.md §8).
 
 x-satisfactory: &satisfactory
-  image: robtme/satisfactory-server:v1.9.11@sha256:ac252dba41653eb21c6feed94b577f98fa152f5792b1aeff2ce11fe364355137   # en service le 2026-12-23 ; robtme = copie de wolveix (mêmes digests)
+  image: robtme/satisfactory-server:v1.9.11@sha256:ac252dba41653eb21c6feed94b577f98fa152f5792b1aeff2ce11fe364355137   # en service le 2026-12-23 ; retard d'une version sur les autres stacks (v1.10.0) : mise à jour à faire volontairement
   restart: unless-stopped
   stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
   deploy:
