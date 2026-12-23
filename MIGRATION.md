@@ -26,7 +26,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 | Pi-hole | dossier `/data/compose/60/Tools/pihole/etc-pihole` (diaspola) | copier vers `pihole_etc` (§4) |
 | qBittorrent | dossier `/data/compose/87/config` (diaspola) | copier vers `qbittorrent_config` (§4) |
 | Nginx Proxy Manager | dossiers `data` et `letsencrypt` sous `/data/compose/68/Tools/nginx-proxy-manager` (**shangrila**) | transférer vers diaspola (§5) |
-| UniFi | volumes `unifi_controller_stack_*` + dossier `/data/compose/11/backup` (**pogrom**) | restaurer une sauvegarde `.unf` (§6) |
+| UniFi | volumes `unifi_controller_stack_*` + dossier `/data/compose/11/backup` (**pogrom**) | **fait le 2026-12-22** : sauvegarde `.unf` restaurée dans les volumes `unifi_*` (§6) |
 | Portainer | volume `portainer_data` (diaspola) | aucune (§7) |
 | Orphelins | voir §8 | trier, archiver, puis supprimer |
 
@@ -145,6 +145,8 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 
 ## 6. Phase 4 — UniFi (pogrom → diaspola)
 
+**Fait le 2026-12-22** (étapes 1 à 7). Reste : étape 9 (échéance dans CLAUDE.md).
+
 Prérequis faits le 2026-12-21 : contrôleur 9.5.21 (images de pogrom épinglées par digest dans le compose), port 8080
 libre sur diaspola (qBittorrent sur 8081), réseau `proxy` présent, **Inform Host = `unifi.int.zenobia.ca`**
 (enregistrement local Pi-hole, transmis par l'USG via `config.gateway.json`).
@@ -156,10 +158,12 @@ libre sur diaspola (qBittorrent sur 8081), réseau `proxy` présent, **Inform Ho
 3. Sur pogrom (*Settings → System → Backup*) : **télécharger une sauvegarde `.unf` fraîche** (réglages seulement
    suffit), juste avant la bascule : tout changement fait ensuite sur pogrom serait perdu.
 4. Sur diaspola, à l'assistant de premier démarrage : **restaurer** cette sauvegarde (pas de nouveau site).
-5. Copier `config.gateway.json` dans le volume :
+   Puis **vérifier l'Inform Host Override** (`unifi.int.zenobia.ca`) et les identifiants *Device SSH Authentication* :
+   le `.unf` ramène ces réglages, et `config.gateway.json`, tels qu'au moment de la sauvegarde.
+5. Remplacer `config.gateway.json` par la version du dépôt :
    `docker run --rm -v unifi_data:/d alpine sh -c 'mkdir -p /d/sites/default && wget -qO /d/sites/default/config.gateway.json https://raw.githubusercontent.com/Darkfogel/docker-files/main/Tools/unifi/config.gateway.json && chown -R 999:999 /d/sites && ls -l /d/sites/default'`
-6. Bascule : dans Pi-hole, `unifi.int.zenobia.ca` → `192.168.0.65`. Les équipements rejoignent diaspola au
-   prochain inform (vérifier sur l'USG : `mca-cli-op info`, et « Online » dans la nouvelle interface).
+6. Bascule : dans Pi-hole, `unifi.int.zenobia.ca` → `192.168.0.65` (si l'USG répond encore vide ou .64 :
+   `clear dns forwarding cache` en SSH sur l'USG). Les équipements rejoignent diaspola au prochain inform (vérifier sur l'USG : `mca-cli-op info`, et « Online » dans la nouvelle interface).
 7. Arrêter (*Stop*, **pas** supprimer) la stack `unifi_controller_stack` dans Portainer sur pogrom.
 8. Retour arrière : Pi-hole → `192.168.0.64`, redémarrer la stack de pogrom. Secours par équipement :
    SSH, `set-inform http://192.168.0.65:8080/inform` (ou `.64`).
@@ -369,7 +373,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | oui (depuis le 2026-12-21) | **recréée depuis Git le 2026-12-21** (§4) ; `/data/compose/87` conservé |
-| unifi | `Tools/unifi/docker-compose.yml` | non (pogrom) | nouvelle stack (§6) |
+| unifi | `Tools/unifi/docker-compose.yml` | oui, `main` (diaspola, 2026-12-22) | fait (§6) ; ancienne stack de pogrom arrêtée |
 | zomboid | `Games/_archive/ProjectZomboid/` | non (docker run) | **retiré le 2026-12-20** : conteneur supprimé sans ses volumes ; volumes à supprimer au plus tôt le 2027-01-10 |
 | mineos | `Games/_archive/MineOS/` | non (docker run) | **retiré le 2026-12-21** : conteneur supprimé sans son volume ; volume et réseau macvlan à supprimer au plus tôt le 2027-01-11 |
 | *(CLI)* portainer | `Infra/portainer/docker-compose.yml` | non (docker run) | §7, hors Portainer |
