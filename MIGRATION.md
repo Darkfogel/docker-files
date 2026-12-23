@@ -25,7 +25,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 | Médias (`DS920-Media`, `DS920-Sources`) | partages CIFS du NAS | aucune : volumes `external` |
 | Pi-hole | dossier `/data/compose/60/Tools/pihole/etc-pihole` (diaspola) | **fait le 2026-12-22** : copié vers `pihole_etc` (§4) |
 | qBittorrent | dossier `/data/compose/87/config` (diaspola) | copier vers `qbittorrent_config` (§4) |
-| Nginx Proxy Manager | dossiers `data` et `letsencrypt` sous `/data/compose/68/Tools/nginx-proxy-manager` (**shangrila**) | transférer vers diaspola (§5) |
+| Nginx Proxy Manager | dossiers `data` et `letsencrypt` sous `/data/compose/68/Tools/nginx-proxy-manager` (**shangrila**) | **fait le 2026-12-22** : copiés dans `npm_data` / `npm_letsencrypt` (§5) |
 | UniFi | volumes `unifi_controller_stack_*` + dossier `/data/compose/11/backup` (**pogrom**) | **fait le 2026-12-22** : sauvegarde `.unf` restaurée dans les volumes `unifi_*` (§6) |
 | Portainer | volume `portainer_data` (diaspola) | aucune (§7) |
 | Orphelins | voir §8 | trier, archiver, puis supprimer |
@@ -124,6 +124,10 @@ plusieurs semaines. Après le redéploiement, le réseau `nginx-proxy-manager_de
 le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun conteneur.
 
 ## 5. Phase 3 — Nginx Proxy Manager (shangrila → diaspola)
+
+**Fait le 2026-12-22** (étapes 1 à 6). Après coup : Proxy Hosts `pihole` et `unifi` repointés sur les noms de
+conteneurs (réseau `proxy`, voir CLAUDE.md Leçons) ; Pi-hole : `address=/home.zetegenia.ca/192.168.0.65` à la place
+des enregistrements locaux vers .66 ; USG : `server=/home.zetegenia.ca/192.168.0.65`.
 
 Relevé du 2026-12-22 : NPM 2.13.5 (`jc21/nginx-proxy-manager@sha256:cd9eba29…`, épinglé dans le compose), SQLite,
 aucune variable ; données en montages relatifs `/data/compose/68/Tools/nginx-proxy-manager/{data,letsencrypt}`
@@ -374,7 +378,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `main` (2026-12-22) | fait : données copiées vers `pihole_etc` ; `feature/infra-traefik-ddns` supprimée (G6) |
-| nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
+| nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, `main` (diaspola, 2026-12-22) | fait (§5) ; stack de shangrila arrêtée |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | oui (depuis le 2026-12-21) | **recréée depuis Git le 2026-12-21** (§4) ; `/data/compose/87` conservé |
 | unifi | `Tools/unifi/docker-compose.yml` | oui, `main` (diaspola, 2026-12-22) | fait (§6) ; ancienne stack de pogrom arrêtée |
 | zomboid | `Games/_archive/ProjectZomboid/` | non (docker run) | **retiré le 2026-12-20** : conteneur supprimé sans ses volumes ; volumes à supprimer au plus tôt le 2027-01-10 |
