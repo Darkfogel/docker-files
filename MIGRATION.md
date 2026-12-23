@@ -23,7 +23,7 @@ Les commandes se lancent en root sur la VM indiquée. Les scripts sont dans `scr
 |---|---|---|
 | Satisfactory ×11, Zomboid, Subnautica ×2, MineOS, Minecraft Ben, Audiobookshelf (config/metadata) | volumes nommés (diaspola) | **aucune copie** : redéployer (§3) |
 | Médias (`DS920-Media`, `DS920-Sources`) | partages CIFS du NAS | aucune : volumes `external` |
-| Pi-hole | dossier `/data/compose/60/Tools/pihole/etc-pihole` (diaspola) | copier vers `pihole_etc` (§4) |
+| Pi-hole | dossier `/data/compose/60/Tools/pihole/etc-pihole` (diaspola) | **fait le 2026-12-22** : copié vers `pihole_etc` (§4) |
 | qBittorrent | dossier `/data/compose/87/config` (diaspola) | copier vers `qbittorrent_config` (§4) |
 | Nginx Proxy Manager | dossiers `data` et `letsencrypt` sous `/data/compose/68/Tools/nginx-proxy-manager` (**shangrila**) | transférer vers diaspola (§5) |
 | UniFi | volumes `unifi_controller_stack_*` + dossier `/data/compose/11/backup` (**pogrom**) | **fait le 2026-12-22** : sauvegarde `.unf` restaurée dans les volumes `unifi_*` (§6) |
@@ -288,6 +288,7 @@ Pour chacune, le commit déployé a le même contenu que la tête de sa branche.
 *Edit stack settings*, puis *Pull and redeploy*. État de GitOps (mise à jour auto) : non relevé.
 **Mise à jour du 2026-12-21** : Chef, Enfants et JC suivent maintenant `main` ; seule pihole suit encore
 `feature/infra-traefik-ddns` (audiobookshelf-01 et porkbun-ddns basculées, subnautica-phil et minecraft-ben-01 retirées).
+**Mise à jour du 2026-12-22** : pihole suit `main` ; `feature/infra-traefik-ddns` supprimée (tag `pre-migration-2026-12`). Bascule terminée.
 Cible : **toutes les stacks suivent `refs/heads/main`**, et des **tags** servent de points de retour.
 
 ### Pourquoi `main` plutôt qu'un tag comme référence
@@ -370,7 +371,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
-| pihole | `Tools/pihole/docker-compose.yml` | oui, `feature/infra-traefik-ddns` (`b928d67`) | G3 **après** la copie vers `pihole_etc` (§4) |
+| pihole | `Tools/pihole/docker-compose.yml` | oui, `main` (2026-12-22) | fait : données copiées vers `pihole_etc` ; `feature/infra-traefik-ddns` supprimée (G6) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, sur shangrila | nouvelle stack sur diaspola (§5) |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | oui (depuis le 2026-12-21) | **recréée depuis Git le 2026-12-21** (§4) ; `/data/compose/87` conservé |
 | unifi | `Tools/unifi/docker-compose.yml` | oui, `main` (diaspola, 2026-12-22) | fait (§6) ; ancienne stack de pogrom arrêtée |

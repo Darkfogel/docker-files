@@ -12,6 +12,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
 | **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
+| **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
 | **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; vérifier d'abord que les sauvegardes automatiques `.unf` arrivent dans `unifi_backup` sur diaspola |
 
 Après chaque action faite : la retirer de ce tableau.
@@ -83,8 +84,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   VPN PIA par Montréal (`VPN_REGION=CA Montreal`, sans accent : « CA Montréal » fait boucler gluetun), port redirigé
   transmis à qBittorrent ; redirection de port du routeur UniFi inutile derrière le VPN, à retirer). Ancien dossier `/data/compose/87` conservé, à supprimer
   au plus tôt le 2027-01-11.
-  **Ne pas supprimer `feature/infra-traefik-ddns`** avant la bascule de pihole (dernière stack qui la suit). Tant que
-  l'inventaire n'est pas fait, **ne pas supprimer `feature/infra-traefik-ddns`** sur `origin`, et ne pas déplacer ni renommer
+  **pihole basculée sur `main` le 2026-12-22** (données copiées de `/data/compose/60/Tools/pihole/etc-pihole` vers
+  `pihole_etc`, 137 Mo, ancien dossier conservé ; réseau `proxy`) ; **`feature/infra-traefik-ddns` supprimée le
+  2026-12-22** (local et `origin`), historique gardé par le tag `pre-migration-2026-12`. **Toutes les stacks Git de
+  diaspola suivent `main`.** Ne pas déplacer ni renommer
   un compose déjà déployé : Portainer référence le chemin exact (ex. `/data/compose/37/Games/Satisfactory/...`).
   Pour repointer une stack : *Stack → Editor → Repository reference* = `refs/heads/main`.
 - **Satisfactory sur `main`** : Chef et Enfants redéployées depuis `main` le 2026-12-20 vers 02:50 UTC (déduit des
@@ -93,7 +96,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   `6466a56…` au lieu de celle de 2025-09). Chef et Enfants confirmées sur `main` dans Portainer par l'utilisateur.
   **`satisfactory-poc` supprimée le 2026-12-21** (local et `origin`) ; son historique est gardé par le tag annoté
   `archive/satisfactory-poc` (`967da63`). Le tag `pre-migration-2026-12` (`ac4a596`, « Added SatisfactoryPlus ») garde
-  celui de `feature/infra-traefik-ddns`. Reste sur `feature/infra-traefik-ddns` : pihole.
+  celui de `feature/infra-traefik-ddns`.
 - **satisfactory-mario recréée depuis Git le 2026-12-21** (ancienne stack de l'éditeur web supprimée sans ses volumes ;
   nouvelle stack Repository, `refs/heads/main`, `/data/compose/88`) : mario-01/02/03 healthy, mêmes volumes, ports et image
   (`robtme` `7f56a075…`). Conteneur `satisfactory-mario-05` supprimé avec l'ancienne stack (volume conservé, §8).
@@ -164,17 +167,14 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : pihole ;
-   qbittorrent-vpn fait le 2026-12-21, unifi le 2026-12-22, images épinglées). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
-   Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
-   migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
+2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
+   2026-12-22). Restent les images `:latest` des autres stacks à épingler (`scripts/running-digests.sh`).
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases restantes de `MIGRATION.md` : NPM (shangrila →
+   diaspola), un seul Portainer. Faits : Pi-hole et qBittorrent (volumes nommés), UniFi.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
    volume `satisfactory-mario-05` (test retiré du compose), volumes `satisfactory-01-*` s'ils existent (créés par l'ancien `common-docker-compose.yml` d'essai, retiré).
-6. **Supprimer la branche** `feature/infra-traefik-ddns` sur `origin` (§11 G6) après la bascule de pihole, pas avant
-   (`satisfactory-poc` : supprimée le 2026-12-21, tag `archive/satisfactory-poc`).
 
 ## Points d'attention dans les compose
 
@@ -182,7 +182,7 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 |---|---|
 | `Tools/audiobookshelf` | volumes supposés `audiobookshelf-01_audiobooks-*` (avant : sans nom, préfixés par la stack) : vérifier avec `docker volume ls` ; image `:edge` |
 | `Tools/nginx-proxy-manager` | volumes `npm_data`/`npm_letsencrypt` à importer depuis shangrila ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
-| `Tools/pihole` | volume `pihole_etc` à créer depuis `/data/compose/60` ; réseau `proxy` au lieu de `nginx-proxy-manager_default` ; mot de passe web via `PIHOLE_PASSWORD` (commenté) |
+| `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
 | Tous | images `:latest`, pas encore épinglées par digest |
@@ -208,8 +208,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   appliquer à la main en SSH (`configure` / `set service dns forwarding options …` / `commit`, sans `save`).
   Ancien contrôleur sur pogrom : stack `unifi_controller_stack` (`/data/compose/11`) **arrêtée** le 2026-12-22, volumes
   `unifi_controller_stack_*` conservés (retour arrière : Pi-hole → .64 et redémarrer la stack).
-- **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Prévu :
-  zone locale `int.zenobia.ca` dans Pi-hole, l'USG lui transmet seulement ce domaine (`server=/int.zenobia.ca/…`).
+- **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Zone locale
+  `int.zenobia.ca` dans Pi-hole (*Settings → Local DNS Records*), l'USG lui transmet seulement ce domaine
+  (`server=/int.zenobia.ca/192.168.0.65`, `config.gateway.json`). Si Pi-hole tombe, seuls les noms `int.` cessent de
+  répondre (dont l'inform UniFi : les équipements continuent de fonctionner).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
   qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
 
