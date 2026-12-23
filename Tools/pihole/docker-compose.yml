@@ -6,7 +6,7 @@
 # Secrets (mot de passe web) : variable Portainer, jamais dans Git.
 services:
   pihole:
-    image: pihole/pihole:latest   # épingler (digest) : scripts/running-digests.sh
+    image: pihole/pihole@sha256:91dc91ddd413bf461c283204558f8f21839851e9824799075a7ceff7c77eea40   # 2025.11.1, image en service le 2026-12-22
     container_name: pihole
     restart: unless-stopped
     ports:
@@ -23,7 +23,7 @@ services:
       # Mot de passe web : décommenter et saisir PIHOLE_PASSWORD dans Portainer.
       # Sans cette variable, le mot de passe existant stocké dans pihole_etc est conservé.
       # FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
-      # TODO : reprendre ici les autres variables de la stack actuelle (scripts/dump-env.sh pihole)
+      # Variables de la stack précédente reprises (TZ, listeningMode) : vérifié le 2026-12-22.
     volumes:
       - pihole_etc:/etc/pihole
     cap_add:
