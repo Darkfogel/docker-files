@@ -58,7 +58,8 @@ services:
     restart: unless-stopped
     depends_on:
       - controller
-    command: bash -c 'tail -F /unifi/log/*.log'
+    # Fichier nommé (pas de motif *.log) : tail -F attend sa création si le conteneur démarre avant le contrôleur.
+    command: tail -F /unifi/log/server.log
     volumes:
       - unifi_log:/unifi/log
 

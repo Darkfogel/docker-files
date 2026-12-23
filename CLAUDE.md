@@ -12,6 +12,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
 | **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
+| **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; vérifier d'abord que les sauvegardes automatiques `.unf` arrivent dans `unifi_backup` sur diaspola |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -24,9 +25,9 @@ Après chaque action faite : la retirer de ce tableau.
 
 | VM | Rôle actuel | État |
 |---|---|---|
-| **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, Audiobookshelf, DDNS, Portainer | **À jour** |
+| **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, UniFi, Audiobookshelf, DDNS, Portainer | **À jour** |
 | **shangrila** | Nginx Proxy Manager (80/81/443) + agent Portainer 2.33.2 | Docker 23.0.2, MAJ en attente |
-| **pogrom** | UniFi (contrôleur + Mongo 3.6) + ancien Portainer + agent 2.33.2 | Docker 23.0.2, MAJ en attente |
+| **pogrom** | ancien Portainer + agent 2.33.2 (UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée) | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1, tous `wolveix/...` sauf Mario),
@@ -163,8 +164,8 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 ## À faire (ordre suggéré)
 
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
-2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : unifi,
-   pihole ; qbittorrent-vpn fait le 2026-12-21, images épinglées). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
+2. **Compléter les variables d'environnement** restantes (chaque `# TODO` : pihole ;
+   qbittorrent-vpn fait le 2026-12-21, unifi le 2026-12-22, images épinglées). Source : éditeur de stack dans Portainer, ou `scripts/dump-env.sh <conteneur>`.
    Puis valider (MIGRATION.md §11 G2) et fusionner dans `main` (§11 G1-G2).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phases 1 à 5 de `MIGRATION.md` : stacks sans données à
    migrer, Pi-hole et qBittorrent (dossiers `/data/compose/60` et `/87` vers volumes nommés), NPM, UniFi, un seul Portainer.
@@ -192,19 +193,21 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
   `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
-- **UniFi** (relevé sur pogrom le 2026-12-21) : contrôleur **9.5.21**, image `jacobalberty/unifi:latest` =
-  `sha256:e21d932b36ceca1f3cfadb021f207016659bc8f7a59cd1b0d6ecf7ecd7067383` (2025-10-14), Mongo `mongo:3.6` =
-  `sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d` (ne pas changer pendant la migration).
-  Stack `unifi_controller_stack` (`/data/compose/11`), volumes `unifi_controller_stack_*` (db 586 Mo, data 248 Ko),
-  sauvegardes `.unf` hebdomadaires dans `/data/compose/11/backup/autobackup`. **Inform Host Override =
-  `unifi.int.zenobia.ca`** depuis le 2026-12-21 (enregistrement local dans Pi-hole → 192.168.0.64 ; à passer à .65
-  après la migration, rien à changer sur les équipements). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
+- **UniFi : migré sur diaspola le 2026-12-22** (stack `unifi`, Repository `refs/heads/main`, volumes `unifi_*`,
+  sauvegarde `.unf` restaurée). Contrôleur **9.5.21** : `jacobalberty/unifi@sha256:e21d932b…` (ex-`:latest` du
+  2025-10-14), Mongo `mongo:3.6@sha256:146c1fd9…` (3.6.23) : ne pas changer pendant la migration.
+  **Inform Host Override = `unifi.int.zenobia.ca`** (enregistrement local Pi-hole → **192.168.0.65**) : déplacer le
+  contrôleur = changer cet enregistrement, rien sur les équipements. Après changement, l'USG peut garder une réponse
+  vide en cache : `clear dns forwarding cache` (SSH sur l'USG). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
   (192.168.0.1, résolveur `127.0.0.1` = son dnsmasq), USW 16 PoE, Nano HD. Secours si un équipement perd le contrôleur :
-  SSH sur l'équipement, `set-inform http://192.168.0.64:8080/inform`.
-  `config.gateway.json` versionné dans `Tools/unifi/` (il n'est pas dans les `.unf`), copie active dans
-  `sites/default/` du volume de données (ancien : `.bak-2026-12-21`). Pas de *Force Provision* dans l'interface 9.5 :
-  modifier un réglage de l'USG, ou appliquer à la main en SSH (`configure` / `set service dns forwarding options …` /
-  `commit`, sans `save`).
+  SSH sur l'équipement, `set-inform http://192.168.0.65:8080/inform` ; contrôle : `mca-cli-op info`.
+  `config.gateway.json` versionné dans `Tools/unifi/`, copie active dans `sites/default/` du volume `unifi_data`.
+  Le `.unf` **contient** ce fichier et l'Inform Host **tels qu'au moment de la sauvegarde** : après une restauration,
+  revérifier les deux (le 2026-12-22, la sauvegarde restaurée datait d'avant le passage au nom : Inform Host revenu à
+  .64, corrigé avant la bascule). Pas de *Force Provision* dans l'interface 9.5 : modifier un réglage de l'USG, ou
+  appliquer à la main en SSH (`configure` / `set service dns forwarding options …` / `commit`, sans `save`).
+  Ancien contrôleur sur pogrom : stack `unifi_controller_stack` (`/data/compose/11`) **arrêtée** le 2026-12-22, volumes
+  `unifi_controller_stack_*` conservés (retour arrière : Pi-hole → .64 et redémarrer la stack).
 - **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Prévu :
   zone locale `int.zenobia.ca` dans Pi-hole, l'USG lui transmet seulement ce domaine (`server=/int.zenobia.ca/…`).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
