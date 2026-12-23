@@ -1,10 +1,12 @@
 # Stack Portainer : nginx-proxy-manager
 # Cible : diaspola (actuellement sur shangrila).
 # Données : volumes npm_data et npm_letsencrypt, à importer AVANT le déploiement (MIGRATION.md §5).
+# Base SQLite (aucune variable) ; identifiants Porkbun du certificat générique stockés avec les données (npm_letsencrypt/credentials).
+# Streams NPM : leurs ports ne sont pas publiés (essais inactifs, voir CLAUDE.md « Projets futurs »).
 # Prérequis : réseau `proxy` (scripts/00-create-networks.sh).
 services:
   app:
-    image: jc21/nginx-proxy-manager:latest   # épingler (digest) : scripts/running-digests.sh
+    image: jc21/nginx-proxy-manager@sha256:cd9eba29ca132cb006729f2cb2660126453f84818c2f7d75963ad7b61ef696bd   # 2.13.5, image en service sur shangrila (2026-12-22)
     restart: unless-stopped
     ports:
       - "80:80"

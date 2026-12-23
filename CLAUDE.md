@@ -230,6 +230,10 @@ Toutes les images sont en `:latest` (Audiobookshelf en `:edge`).
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
 - **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
+- **Streams NPM** (TCP/UDP) : essais non fonctionnels, conservés tels quels dans `npm_data` (`7901` →
+  `satisfactory-mario-01:7921`, nom de conteneur irrésoluble depuis un autre hôte ; `8085` → `192.168.0.169:8085`).
+  Le compose ne publie pas leurs ports : sans effet. À revoir (port à publier, conflit avec les ports des jeux) ou
+  supprimer.
 
 ## Sauvegardes (point sensible)
 

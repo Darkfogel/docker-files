@@ -125,23 +125,25 @@ le supprimer plus tard avec `docker network rm` seulement s'il n'a plus aucun co
 
 ## 5. Phase 3 — Nginx Proxy Manager (shangrila → diaspola)
 
-1. Sur shangrila, arrêter NPM (copie cohérente de la base SQLite) et archiver :
-   ```bash
-   docker stop nginx-proxy-manager-app-1
-   cd /data/compose/68/Tools/nginx-proxy-manager
-   tar czf /root/npm-data.tgz -C data .
-   tar czf /root/npm-letsencrypt.tgz -C letsencrypt .
-   scp /root/npm-*.tgz root@DIASPOLA:/root/
-   ```
-2. Sur diaspola, importer dans des volumes :
-   ```bash
-   /opt/docker-files/scripts/volume-tar.sh import npm_data /root/npm-data.tgz
-   /opt/docker-files/scripts/volume-tar.sh import npm_letsencrypt /root/npm-letsencrypt.tgz
-   ```
-3. Déployer la stack `nginx-proxy-manager` depuis Git, puis tester l'interface (`http://IP_DIASPOLA:81`) et un hôte proxy.
-4. Basculer : rediriger les ports 80 et 443 du routeur vers diaspola, et corriger les entrées DNS locales qui
-   pointaient vers shangrila. Les renouvellements Let's Encrypt exigent que le port 80 arrive sur le nouveau serveur.
-5. Laisser shangrila **éteinte mais intacte** (snapshot conservé) 2 à 3 semaines.
+Relevé du 2026-12-22 : NPM 2.13.5 (`jc21/nginx-proxy-manager@sha256:cd9eba29…`, épinglé dans le compose), SQLite,
+aucune variable ; données en montages relatifs `/data/compose/68/Tools/nginx-proxy-manager/{data,letsencrypt}`
+(6,9 Mo + 196 Ko). Proxy Hosts vers des IP (aucun nom de conteneur), certificat générique `*.home.zetegenia.ca`
+par DNS Porkbun (identifiants copiés avec les données, le port 80 n'est pas nécessaire au renouvellement).
+Ni tar ni scp utiles sur les hôtes : la copie passe par des conteneurs `alpine` et un tuyau ssh.
+
+1. Sur diaspola : `docker volume create npm_data && docker volume create npm_letsencrypt`
+2. Portainer, environnement shangrila : *Stop* de la stack `nginx-proxy-manager` (copie cohérente de SQLite ;
+   l'accès depuis Internet est coupé à partir d'ici).
+3. Sur shangrila (demande le mot de passe root de diaspola) :
+   `docker run --rm -v /data/compose/68/Tools/nginx-proxy-manager:/src:ro alpine tar czf - -C /src data letsencrypt | ssh root@192.168.0.65 "docker run --rm -i -v npm_data:/x/data -v npm_letsencrypt:/x/letsencrypt alpine sh -c 'tar xzf - -C /x && du -s /x/data /x/letsencrypt'"`
+4. Portainer, environnement diaspola : *Add stack* `nginx-proxy-manager`, Repository, `refs/heads/main`,
+   `Tools/nginx-proxy-manager/docker-compose.yml`, aucune variable.
+5. Tester : interface `http://192.168.0.65:81` (même compte), puis un hôte sans passer par le routeur :
+   `curl.exe -skI --resolve audiobookshelf.home.zetegenia.ca:443:192.168.0.65 https://audiobookshelf.home.zetegenia.ca`
+6. Bascule : dans UniFi (*Settings → Routing/Firewall → Port Forwarding*), ports 80 et 443 vers `192.168.0.65`.
+   Corriger le Proxy Host `ngnix.home.zetegenia.ca` (→ `192.168.0.65:81`).
+7. Retour arrière : redirections vers `192.168.0.66`, *Start* de la stack sur shangrila (données intactes).
+8. Laisser shangrila intacte 2 à 3 semaines.
 
 ## 6. Phase 4 — UniFi (pogrom → diaspola)
 
