@@ -2,7 +2,7 @@
 # Secrets : APIKEY et SECRETAPIKEY à saisir dans Portainer (voir .env.example).
 services:
   porkbun-ddns:
-    image: mietzen/porkbun-ddns:latest@sha256:0de3e186579ffc24632ce079d3c2a7767e51ce65fcbb8c455612fa4ea6f87ee1   # en service le 2026-12-23 (image du 2026-11-01)
+    image: mietzen/porkbun-ddns:2.0.0@sha256:0de3e186579ffc24632ce079d3c2a7767e51ce65fcbb8c455612fa4ea6f87ee1   # = latest en service le 2026-12-23
     container_name: porkbun-ddns
     restart: unless-stopped
     environment:
