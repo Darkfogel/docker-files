@@ -38,7 +38,7 @@ qu'aujourd'hui). Référence Git : `refs/heads/main`.
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | volumes existants | diaspola |
 | audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | volumes existants + NAS | diaspola |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | aucune | diaspola |
-| pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` (à créer, MIGRATION §4) | diaspola |
+| pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` | diaspola |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | `qbittorrent_config`, `gluetun_data` + NAS | diaspola |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | `npm_data`, `npm_letsencrypt` (à importer) | shangrila → diaspola |
 | unifi | `Tools/unifi/docker-compose.yml` | restauration `.unf` | pogrom → diaspola |
