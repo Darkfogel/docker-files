@@ -21,7 +21,7 @@
 #   Pas de guillemet (") dans GLUETUN_CONTROL_* : ils sont insérés dans du JSON.
 services:
   gluetun:
-    image: qmcgaw/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa   # image en service (2026-12-01)
+    image: qmcgaw/gluetun:latest@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa   # build latest du 2026-12-01 (aucun tag de version ne correspond) ; passer à une version v3.x par une mise à jour volontaire
     container_name: gluetun
     restart: unless-stopped
     stop_grace_period: 30s
@@ -49,7 +49,7 @@ services:
       HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: '{"auth":"basic","username":"${GLUETUN_CONTROL_USER:?GLUETUN_CONTROL_USER manquant (KeePass)}","password":"${GLUETUN_CONTROL_PASSWORD:?GLUETUN_CONTROL_PASSWORD manquant (KeePass)}"}'
 
   qbittorrent:
-    image: binhex/arch-qbittorrent@sha256:5445615c264c51839d462d8204f578bb849053fe19d7fea0ca4936f5c815f335   # image en service (2026-11-26)
+    image: binhex/arch-qbittorrent:5.3.1-1-03@sha256:5445615c264c51839d462d8204f578bb849053fe19d7fea0ca4936f5c815f335   # image en service (2026-11-26)
     container_name: arch-qbittorrent
     restart: unless-stopped
     stop_grace_period: 30s
