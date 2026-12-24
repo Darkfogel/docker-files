@@ -198,7 +198,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
-| Tous | images épinglées par digest (2026-12-23) ; `renovate.json` prêt mais **Renovate pas encore installé** sur le dépôt GitHub (aucune PR ni *Dependency Dashboard*) : en attendant, mettre à jour à la main |
+| Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, PR le lundi avant 6 h, aucune fusion automatique ; audiobookshelf et porkbun-ddns en GitOps auto : une PR fusionnée est déployée aussitôt |
 
 ## Problèmes ouverts (non résolus)
 
