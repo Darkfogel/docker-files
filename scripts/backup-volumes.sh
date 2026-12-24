@@ -5,7 +5,7 @@
 # Satisfactory : NON concerné (miroir séparé, /usr/local/bin/backup-satisfactory.sh).
 #
 # Installation sur diaspola (pas de git sur l'hôte) :
-#   wget -qO /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
+#   curl -fsSL -o /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
 #   chmod +x /usr/local/bin/backup-volumes.sh
 # Cron : 30 3 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1
 #
