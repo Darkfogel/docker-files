@@ -29,7 +29,7 @@ Après chaque action faite : la retirer de ce tableau.
 |---|---|---|
 | **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, UniFi, Audiobookshelf, DDNS, Portainer | **À jour** |
 | **shangrila** | agent Portainer 2.33.2 seulement (NPM migré sur diaspola le 2026-12-22, stack arrêtée) | Docker 23.0.2 ; à éteindre après l'échéance |
-| **pogrom** | ancien Portainer + agent 2.33.2 (UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée) | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
+| **pogrom** | agent Portainer 2.33.2 ; ancien serveur Portainer (conteneur `Portainer`, port 9000) **arrêté le 2026-12-23** (`--restart=no`, conservé) ; UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1 ; image `robtme/satisfactory-server` partout depuis le 2026-12-23, nouveau nom de `wolveix/...`, même projet et mêmes digests),
@@ -112,7 +112,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 - **Photon OS de diaspola** : noyau 6.12.122, Docker 29.8.0, tdnf 3.6.7, rpm 6.1.1. `tdnf check-update` ne propose plus rien.
 - **Portainer de diaspola** : 2.45.5 (image épinglée), conteneur recréé en `docker run` (ports 8000 et 9443,
-  `--restart=always`, volume `portainer_data`). Ancien conteneur renommé `portainer-old` puis à supprimer.
+  `--restart=always`, volume `portainer_data`). Ancien conteneur `portainer-old` supprimé. **Seul Portainer** depuis le 2026-12-23 (gère shangrila et pogrom par agents ; sauvegarde faite le 2026-12-23, NAS + mot de passe dans KeePass). Mise à jour : en-tête de `Infra/portainer/docker-compose.yml`.
 - **Dépôt `docker-stacks`** (généré dans le projet Claude) **fusionné dans ce dépôt le 2026-12-19** : scripts,
   `MIGRATION.md`, `renovate.json`, stacks UniFi, qBittorrent+Gluetun, Zomboid, MineOS, Barotrauma (archive),
   `Infra/portainer`. Pour les stacks qui existaient déjà ici : structure des squelettes (`external`,
@@ -180,8 +180,8 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9), puis phase restante de `MIGRATION.md` : un seul Portainer.
-   Faits : Pi-hole et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22).
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : seule partie restante. **Migration terminée le 2026-12-23** : Pi-hole
+   et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
 3b. **Revoir les redirections de ports du routeur** (UniFi) : 80/443 → .65 fait, ancienne redirection qBittorrent
    retirée ; inventaire des autres (jeux, etc.) à faire.
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
