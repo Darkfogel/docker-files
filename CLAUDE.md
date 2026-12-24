@@ -202,6 +202,10 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 ## Problèmes ouverts (non résolus)
 
+- **Audiobookshelf ne fonctionne pas** (signalé par l’utilisateur le 2026-12-24, cause non diagnostiquée) : à regarder plus
+  tard. Une fois réparé, décider s’il entre dans `scripts/backup-volumes.sh` (volumes `audiobookshelf-01_*` de config,
+  ≈ 20 Mo). Attention : stack en GitOps auto, une PR Renovate fusionnée la redéploie aussitôt.
+
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
@@ -264,7 +268,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_satisfactory/docker/<date>/`,
   rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
   Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
-  `unifi_backup`. Audiobookshelf non retenu (à confirmer). `backup-snapshots.sh` (liens physiques, jamais testé)
+  `unifi_backup`. Audiobookshelf non retenu : ne fonctionne pas pour l’instant (2026-12-24), à revoir avec lui. `backup-snapshots.sh` (liens physiques, jamais testé)
   retiré : le CIFS (`forceuid`, `nounix`) perd les propriétaires et ne garantit pas les liens physiques. Détails :
   MIGRATION.md §9. **Non vérifié** : premier lancement, cron, test de restauration.
 - **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;

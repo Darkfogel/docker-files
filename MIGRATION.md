@@ -232,7 +232,7 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 | Satisfactory (dossier `saved` de chaque volume) | `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_satisfactory/<serveur>` |
 | Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_satisfactory/docker/<AAAA-MM-JJ>/` |
 
-Non sauvegardés : Audiobookshelf (pas retenu le 2026-12-23, **à confirmer** ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
+Non sauvegardés : Audiobookshelf (ne fonctionne pas pour l’instant, 2026-12-24 : sauvegarde à décider quand il sera réparé ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
 de MongoDB incohérente : le `.unf` suffit), volumes de jeu hors Satisfactory (futurs serveurs : à décider à leur arrivée).
 Défaut connu du miroir Satisfactory : une suppression ou une corruption sur le serveur est recopiée la nuit suivante.
 
