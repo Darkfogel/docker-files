@@ -118,7 +118,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   `Infra/portainer`. Pour les stacks qui existaient déjà ici : structure des squelettes (`external`,
   `stop_grace_period`, en-têtes) + variables d'environnement réelles de l'ancien compose. `/opt/docker-stacks`
   renommé `/opt/docker-files` dans les scripts et la doc.
-- **Script de sauvegarde** `scripts/backup-snapshots.sh` + `scripts/backup-targets.conf` (voir plus bas).
+- **Script de sauvegarde** `scripts/backup-volumes.sh` (voir « Sauvegardes »).
 - **Hygiène du dépôt** : `.gitignore` / `.gitattributes` (LF), secrets porkbun-ddns en `${APIKEY}` /
   `${SECRETAPIKEY}`, ancien `arch-qbittorrentvpn` dans `Tools/_archive/`, Traefik et fichiers d'essai Satisfactory
   retirés. Historique Git vérifié : aucune vraie clé commitée.
@@ -257,14 +257,18 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 ## Sauvegardes (point sensible)
 
-- **Existant** : `backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
+- **Satisfactory** : `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
   `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_satisfactory/<serveur>`. Défaut : le
-  `--delete` propage aussi une suppression ou une corruption. **Rien d'autre n'est sauvegardé.**
-- **Remplaçant** : `scripts/backup-snapshots.sh` (instantanés datés avec `rsync --link-dest`, rétention `KEEP=30`,
-  garde-fou `.backup-target`, code retour non nul si une cible obligatoire manque), configuré par
-  `scripts/backup-targets.conf`. Les cibles préfixées par `?` sont facultatives.
-- **Non vérifié** : le script n'a été testé qu'avec un faux `rsync` (le vrai n'était pas installé). Les liens
-  physiques et le comportement face aux suppressions n'ont **pas** été validés. Lancer à la main une première fois.
+  `--delete` propage aussi une suppression ou une corruption. Gardé tel quel (décision du 2026-12-23).
+- **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 3 * * *`,
+  journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_satisfactory/docker/<date>/`,
+  rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
+  Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
+  `unifi_backup`. Audiobookshelf non retenu (à confirmer). `backup-snapshots.sh` (liens physiques, jamais testé)
+  retiré : le CIFS (`forceuid`, `nounix`) perd les propriétaires et ne garantit pas les liens physiques. Détails :
+  MIGRATION.md §9. **Non vérifié** : premier lancement, cron, test de restauration.
+- **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (dossier `autobackup` vide le 2026-12-23, réglage
+  *Settings → System → Backups* à vérifier) ; jamais de copie brute de `unifi_db`.
 - `/mnt/backups_satisfactory` = partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
   `credentials=/etc/.smbcredentials`, `nofail`). **Corrigé le 2026-12-21** : le montage échouait depuis le 2026-09-22 parce
   que `cifs-utils` (`mount.cifs`) n'était plus installé (sans lui, `credentials=` est ignoré : « bad option », puis
@@ -274,9 +278,8 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   lancée à la main : les 10 serveurs identiques volume/NAS. Les volumes sont la référence (décision de l'utilisateur) : copies
   locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` supprimées le 2026-12-21.
   Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
-- **Inconnue** : la destination accepte-t-elle les liens physiques (CIFS parfois non) pour `backup-snapshots.sh`.
-- Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
-  sauvegarde des VMs dans ESXi, sauvegarde Portainer (*Settings → Backup*), test de restauration.
+- Compléments à prévoir : copie hors NAS (restic, Hyper Backup vers disque externe ou cloud) pour mondes de jeu et UniFi,
+  sauvegarde des VMs dans ESXi, Portainer (*Settings → Backup*, fait le 2026-12-23) après chaque changement important.
 - Reconstruction à zéro : les volumes `external` doivent exister avant le déploiement. Les volumes CIFS `DS920-*`
   (identifiants hors Git) et le réseau macvlan sont à recréer à la main.
 

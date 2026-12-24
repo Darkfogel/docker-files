@@ -226,66 +226,51 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 
 ## 9. Sauvegardes récurrentes
 
-### État actuel
-Seuls les serveurs Satisfactory sont sauvegardés (`backup-satisfactory.sh`, cron `0 3 * * *`) : un miroir
-`rsync -a --delete` du dossier `saved` de chaque volume vers `/mnt/backups_satisfactory/<serveur>`.
-Défaut du miroir : si une sauvegarde est supprimée ou corrompue sur le serveur, la copie suivante (03 h) la supprime
-ou la corrompt aussi. Rien d'autre n'est sauvegardé : Zomboid, Minecraft, Subnautica, MineOS, Audiobookshelf, Pi-hole,
-qBittorrent, Portainer, et NPM / UniFi sur leurs VMs.
+### Ce qui est sauvegardé (décision du 2026-12-23)
+| Quoi | Comment | Où |
+|---|---|---|
+| Satisfactory (dossier `saved` de chaque volume) | `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_satisfactory/<serveur>` |
+| Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_satisfactory/docker/<AAAA-MM-JJ>/` |
 
-### Remplacement : `scripts/backup-snapshots.sh`
-Un seul script pour toute la VM, configuré par `scripts/backup-targets.conf` :
-- un **dossier daté par jour et par cible** (`<BACKUP_ROOT>/<vm>/<volume>/<partie>/2026-12-18/`), avec `rsync --link-dest` :
-  les fichiers inchangés ne sont pas dupliqués (sous réserve du point de vérification ci-dessous) ;
-- **rétention** : `KEEP=30` instantanés par cible (modifiable) ;
-- **garde-fou** : refuse d'écrire si `<BACKUP_ROOT>/.backup-target` est absent (destination non montée) ;
-- **code retour non nul** et pas de fichier `last-success` si une cible obligatoire manque ;
-- **exclut** les fichiers de jeu re-téléchargeables, les partages `DS920-*` et les volumes anonymes ;
-- les cibles préfixées par `?` (volumes futurs, dossiers à migrer) sont ignorées tant qu'elles n'existent pas.
+Non sauvegardés : Audiobookshelf (pas retenu le 2026-12-23, **à confirmer** ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
+de MongoDB incohérente : le `.unf` suffit), volumes de jeu hors Satisfactory (futurs serveurs : à décider à leur arrivée).
+Défaut connu du miroir Satisfactory : une suppression ou une corruption sur le serveur est recopiée la nuit suivante.
 
-Mise en place sur diaspola :
+### Pourquoi des archives `.tgz` (et plus `backup-snapshots.sh`)
+Le NAS est monté en CIFS (`forceuid`, `nounix`) : des fichiers copiés y perdent leur propriétaire (UniFi et Mongo = 999,
+etc.) et les liens physiques de `rsync --link-dest` n'étaient pas garantis. Une archive conserve propriétaires et droits,
+et se restaure d'une commande. Volumes petits (≈ 240 Mo au total) : ≈ 20 Go pour 30 jours, sur 1,5 To libres.
+L'hôte n'a ni git ni tar : le script est téléchargé dans `/usr/local/bin` et archive dans un conteneur `alpine`.
+Garde-fous : échec si le NAS n'est pas monté, archive vérifiée (`gzip -t`) puis renommée, code retour non nul et pas
+de `last-success` si un volume manque ; journal `/var/log/backup-volumes.log`.
+
+### Mise en place sur diaspola
 ```bash
-# 1. Destination : où pointe /mnt/backups_satisfactory aujourd'hui ? Idéalement hors de la VM.
-findmnt /mnt/backups_satisfactory ; df -h /mnt/backups_satisfactory
-# 2. Vérifier que la destination gère les liens physiques (sinon chaque instantané sera une copie complète)
-cd /mnt/backups_satisfactory && touch t && ln t t2 && echo "liens physiques OK"; rm -f t t2
-# 3. Marquer la destination et tester à la main
-touch /mnt/backups_satisfactory/.backup-target
-BACKUP_ROOT=/mnt/backups_satisfactory /opt/docker-files/scripts/backup-snapshots.sh
-# 4. Lire la sortie : chaque ligne « ERREUR » est une cible introuvable à corriger dans backup-targets.conf
+wget -qO /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
+chmod +x /usr/local/bin/backup-volumes.sh
+/usr/local/bin/backup-volumes.sh            # premier lancement à la main : lire chaque ligne
+(crontab -l; echo '30 3 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1') | crontab -
 ```
-Puis remplacer l'ancienne ligne de cron :
-```
-0 3 * * * BACKUP_ROOT=/mnt/backups_satisfactory /opt/docker-files/scripts/backup-snapshots.sh >> /var/log/docker-backup.log 2>&1
-```
-(ou le timer systemd : copier `scripts/systemd/docker-volume-backup.*` dans `/etc/systemd/system/`,
-adapter `BACKUP_ROOT`, puis `systemctl daemon-reload && systemctl enable --now docker-volume-backup.timer`).
 
-**Garde l'ancien miroir** `/mnt/backups_satisfactory/<serveur>` tel quel jusqu'à ce que tu aies vérifié au moins un
-instantané : le nouveau script écrit dans `<vm>/...` à côté, sans y toucher.
-
-### À vérifier avant de compter dessus
-1. **Satisfactory « robtme »** (stack Mario) : **vérifié le 2026-12-21**, dossier `saved/server` présent comme ailleurs.
-   `robtme/satisfactory-server` est le nouveau nom du projet `wolveix/satisfactory-server` (mêmes images, mêmes digests).
-2. **Destination CIFS (NAS)** : certains montages SMB n'acceptent pas les liens physiques. Le script fonctionne
-   quand même (rsync recopie), mais chaque instantané occupe alors la taille complète : le NAS est à 91 %.
-3. **Test de restauration** : copier un instantané dans un volume de test et démarrer un serveur dessus.
-   Une sauvegarde jamais restaurée n'est pas une sauvegarde.
+### Restauration (à tester une fois, puis après chaque changement du script)
+Conteneur arrêté, puis :
+```bash
+docker run --rm -v <volume>:/v -v /mnt/backups_satisfactory/docker/<AAAA-MM-JJ>:/b:ro alpine sh -c 'tar xzf /b/<volume>.tgz -C /v'
+```
+Test sans risque : restaurer dans un volume neuf (`docker volume create test-restore`) et comparer
+(`ls -lan`, propriétaires compris) avec l'original. Une sauvegarde jamais restaurée n'est pas une sauvegarde.
 
 ### Ce que ça ne couvre pas
-- **Copie hors site / hors de la VM** : si la destination est un disque de la même VM, une panne de la VM emporte
-  les données et les sauvegardes. Une deuxième destination (autre machine, cloud, `restic`) pour les mondes de jeu et UniFi.
-- **Les VMs elles-mêmes** : sauvegarde ESXi (ghettoVCB, Veeam Community Edition…), complémentaire de celle-ci.
-- **Portainer** : sauvegarde depuis l'interface (*Settings → Backup*), à copier hors de la VM : elle contient
-  les variables et secrets des stacks.
-- **UniFi** : le `.unf` automatique (cible `?unifi_backup`) ; vérifier dans l'interface que les sauvegardes
-  automatiques sont activées.
-- **Shangrila et pogrom** : jusqu'à la migration, une sauvegarde ponctuelle (§5 et §6) ; ensuite leurs données
-  sont couvertes par la configuration de diaspola.
+- **Copie hors du NAS** (règle 3-2-1) : le NAS porte à la fois les partages et les sauvegardes. Piste : `restic` ou
+  Hyper Backup du Synology vers un disque externe ou le cloud.
+- **Les VMs elles-mêmes** : sauvegarde ESXi (ghettoVCB, Veeam Community Edition…), complémentaire.
+- **Exports intégrés**, à garder en plus des archives à chaud : UniFi `.unf` automatique (*Settings → System →
+  Backups*, quotidien), Portainer (*Settings → Backup*, avec mot de passe KeePass, après chaque changement important),
+  Pi-hole (*Settings → Teleporter*).
 
 ### Export complet à la demande
-`scripts/backup-volumes.sh` fait une archive `.tgz` par volume : utile avant une migration ou un gros changement, pas
-comme sauvegarde quotidienne.
+`scripts/volume-tar.sh export <volume> <fichier.tgz>` : archive ponctuelle d'un volume (avant une migration ou un
+gros changement, ou avant suppression, §8).
 
 ## 10. Retour arrière
 

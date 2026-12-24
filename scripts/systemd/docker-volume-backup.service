@@ -1,9 +1,0 @@
-[Unit]
-Description=Sauvegarde des volumes Docker (instantanés)
-After=docker.service local-fs.target
-
-[Service]
-Type=oneshot
-# Adapter : destination de sauvegarde (doit contenir le fichier .backup-target)
-Environment=BACKUP_ROOT=/mnt/backups
-ExecStart=/opt/docker-files/scripts/backup-snapshots.sh
