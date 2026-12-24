@@ -246,7 +246,7 @@ de `last-success` si un volume manque ; journal `/var/log/backup-volumes.log`.
 
 ### Mise en place sur diaspola
 ```bash
-wget -qO /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
+curl -fsSL -o /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
 chmod +x /usr/local/bin/backup-volumes.sh
 /usr/local/bin/backup-volumes.sh            # premier lancement à la main : lire chaque ligne
 (crontab -l; echo '30 3 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1') | crontab -
