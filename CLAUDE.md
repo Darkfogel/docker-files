@@ -180,7 +180,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : seule partie restante. **Migration terminée le 2026-12-23** : Pi-hole
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; reste la copie hors NAS et Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
 3b. **Revoir les redirections de ports du routeur** (UniFi) : 80/443 → .65 fait, ancienne redirection qBittorrent
    retirée ; inventaire des autres (jeux, etc.) à faire.
@@ -270,7 +270,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
   `unifi_backup`. Audiobookshelf non retenu : ne fonctionne pas pour l’instant (2026-12-24), à revoir avec lui. `backup-snapshots.sh` (liens physiques, jamais testé)
   retiré : le CIFS (`forceuid`, `nounix`) perd les propriétaires et ne garantit pas les liens physiques. Détails :
-  MIGRATION.md §9. **Non vérifié** : premier lancement, cron, test de restauration.
+  MIGRATION.md §9. **Vérifié le 2026-12-24** : premier lancement sans erreur (7 archives, 61 Mo), cron en place, restauration de `npm_data` dans un volume de test identique à l’original (noms, droits, propriétaires, tailles, dates des fichiers ; seules les dates des dossiers diffèrent, tar de busybox).
 - **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;
   premier fichier `autobackup_9.5.21_20261224_0530_….unf`, 60 Ko, dans `autobackup/`) ; jamais de copie brute de `unifi_db`.
 - `/mnt/backups_satisfactory` = partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
