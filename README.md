@@ -55,7 +55,7 @@ ainsi les faire passer sur `main` sans les recréer (MIGRATION §11). Les nouvel
 - **Pas de chemins relatifs** (`./data`) : ils dépendent de l'identifiant de stack Portainer, qui change quand une
   stack est supprimée puis recréée.
 - **Secrets** : jamais dans Git. Voir « Gestion des secrets » ci-dessous.
-- **Images** : épinglées par digest (`nom:version@sha256:…` : tag de version lisible + digest qui fait foi ; relevé avec `scripts/running-digests.sh`). Renovate propose ensuite
+- **Images** : épinglées par digest (`nom:version@sha256:…` : tag de version lisible + digest qui fait foi, **jamais de digest seul** (Renovate le lirait comme `latest`) ; relevé avec `scripts/running-digests.sh`). Renovate propose ensuite
   les mises à jour en pull requests (serveurs de jeu : approbation manuelle).
 - **Redémarrage** : `unless-stopped` partout (sauf exception documentée dans le fichier).
 - **Réseau partagé** `proxy` (NPM ↔ services web) : créé sur diaspola le 2026-12-19 (`scripts/00-create-networks.sh`).

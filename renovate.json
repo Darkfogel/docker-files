@@ -19,6 +19,12 @@
       "description": "UniFi + Mongo 3.6 : figés pendant la migration (CLAUDE.md, garde-fous) ; approbation manuelle",
       "matchFileNames": ["Tools/unifi/**"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Mongo de UniFi : rester en 3.6 (3.7 = branche de développement, 4+ = migration de données)",
+      "matchFileNames": ["Tools/unifi/**"],
+      "matchPackageNames": ["mongo"],
+      "allowedVersions": "3.6"
     }
   ]
 }
