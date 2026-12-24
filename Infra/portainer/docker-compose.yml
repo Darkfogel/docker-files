@@ -1,16 +1,26 @@
-# NE PAS déployer ce fichier depuis Portainer lui-même.
-# Sur l'hôte :  docker compose -f docker-compose.yml up -d
-# Le plugin Compose n'est PAS installé sur Photon OS (vérifié le 2026-12-19) : l'installer d'abord
-#   (paquet tdnf ou binaire dans /usr/local/lib/docker/cli-plugins/), ou garder le `docker run` actuel.
-# Migration depuis le `docker run` actuel : arrêter et supprimer le conteneur `portainer`, SANS toucher au volume.
+# Portainer, serveur unique (VM diaspola). NE PAS déployer ce fichier depuis Portainer lui-même.
+# Ce fichier est la RÉFÉRENCE (version suivie par Renovate) : le conteneur tourne en `docker run`, le plugin
+#   Compose n'étant pas installé sur Photon OS. Commande équivalente (mêmes ports, volume, redémarrage) :
+#
+#   docker run -d --name portainer --restart=always -p 8000:8000 -p 9443:9443 \
+#     -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
+#     portainer/portainer-ce:2.45.5@sha256:5511b5ce4f5d40edc4cacb639e1e901cb13483caebbe921fd8b2818bfe556d6a
+#
+# Mise à jour (quand Renovate propose une version et que la PR est fusionnée) :
+#   1. Settings → Backup Portainer (fichier copié hors de la VM) ;
+#   2. docker pull <nouvelle image> ; docker stop portainer ; docker rename portainer portainer-old ;
+#   3. docker run … (commande ci-dessus, nouvelle image) ; vérifier l'interface et les environnements ;
+#   4. docker rm portainer-old (le volume portainer_data reste).
+# Agents : shangrila et pogrom (portainer/agent 2.33.2, port 9001) ; à mettre au même niveau que le serveur si
+#   pogrom devient le 2e hôte (décision 1 révisée).
 services:
   portainer:
-    image: portainer/portainer-ce:2.45.5
+    image: portainer/portainer-ce:2.45.5@sha256:5511b5ce4f5d40edc4cacb639e1e901cb13483caebbe921fd8b2818bfe556d6a
     container_name: portainer
-    restart: unless-stopped
+    restart: always
     ports:
+      - "8000:8000"   # tunnel Edge Agent (publié dans le docker run actuel ; aucun agent Edge connu)
       - "9443:9443"
-      # - "8000:8000"   # tunnel Edge Agent : à décommenter seulement si tu utilises des agents Edge
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data

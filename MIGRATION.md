@@ -177,10 +177,21 @@ libre sur diaspola (qBittorrent sur 8081), réseau `proxy` présent, **Inform Ho
 
 ## 7. Phase 5 — Un seul Portainer
 
-- Le serveur de diaspola (2.45.5) devient le seul. Passer son conteneur sous `Infra/portainer/docker-compose.yml`
-  (en CLI) en conservant le volume `portainer_data`, et l'image épinglée.
-- Le Portainer de pogrom et les agents (pogrom, shangrila) disparaissent avec les VMs : une fois les stacks
-  migrées, il n'y a plus rien à y administrer. Ne pas les mettre à jour séparément.
+État relevé le 2026-12-23 : le serveur de diaspola (2.45.5, `docker run`, volume `portainer_data`) gère déjà
+diaspola (local), shangrila et pogrom (agents 2.33.2, port 9001) ; les fichiers des stacks de ces agents sont dans
+son `/data/compose/` (11, 68…). Le Portainer de **pogrom** (conteneur `Portainer`, image de 2025-09, port 9000,
+volume `portainer_data` de pogrom, dossier `compose/` vide) est un ancien serveur sans stack.
+
+1. Sauvegarde du serveur de diaspola : *Settings → Backup Portainer*, avec mot de passe (KeePass), fichier copié
+   hors de la VM (NAS).
+2. Vérifier dans le Portainer de diaspola que les trois environnements sont « Up ».
+3. Arrêter l'ancien serveur de pogrom, sans le supprimer :
+   `docker update --restart=no Portainer && docker stop Portainer` (retour arrière : `docker start Portainer`).
+   Conteneur et volume disparaissent avec pogrom (ou à sa remise à neuf).
+4. Le conteneur de diaspola reste en `docker run` (pas de plugin Compose) : `Infra/portainer/docker-compose.yml`
+   sert de référence (image épinglée, suivie par Renovate) et contient la commande et la procédure de mise à jour.
+5. Les agents restent jusqu'à l'extinction de shangrila et la décision sur pogrom (ils servent aux échéances du
+   2027-01-12). Ne pas les mettre à jour séparément.
 
 ## 8. Volumes orphelins (à trier, pas à supprimer à l'aveugle)
 
