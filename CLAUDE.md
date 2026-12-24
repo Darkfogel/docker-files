@@ -14,7 +14,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
 | **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
 | **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; certificat `*.home.zetegenia.ca` **renouvelé par le NPM de diaspola le 2026-12-23** (valable jusqu'au 2027-03-23, vérifié), test depuis Internet (4G) fait le 2026-12-23 |
-| **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; vérifier d'abord que les sauvegardes automatiques `.unf` arrivent dans `unifi_backup` sur diaspola |
+| **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; sauvegardes automatiques `.unf` vérifiées dans `unifi_backup` sur diaspola le 2026-12-24 |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -118,7 +118,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   `Infra/portainer`. Pour les stacks qui existaient déjà ici : structure des squelettes (`external`,
   `stop_grace_period`, en-têtes) + variables d'environnement réelles de l'ancien compose. `/opt/docker-stacks`
   renommé `/opt/docker-files` dans les scripts et la doc.
-- **Script de sauvegarde** `scripts/backup-snapshots.sh` + `scripts/backup-targets.conf` (voir plus bas).
+- **Script de sauvegarde** `scripts/backup-volumes.sh` (voir « Sauvegardes »).
 - **Hygiène du dépôt** : `.gitignore` / `.gitattributes` (LF), secrets porkbun-ddns en `${APIKEY}` /
   `${SECRETAPIKEY}`, ancien `arch-qbittorrentvpn` dans `Tools/_archive/`, Traefik et fichiers d'essai Satisfactory
   retirés. Historique Git vérifié : aucune vraie clé commitée.
@@ -202,6 +202,10 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 ## Problèmes ouverts (non résolus)
 
+- **Audiobookshelf ne fonctionne pas** (signalé par l’utilisateur le 2026-12-24, cause non diagnostiquée) : à regarder plus
+  tard. Une fois réparé, décider s’il entre dans `scripts/backup-volumes.sh` (volumes `audiobookshelf-01_*` de config,
+  ≈ 20 Mo). Attention : stack en GitOps auto, une PR Renovate fusionnée la redéploie aussitôt.
+
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
   le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
@@ -257,14 +261,18 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 ## Sauvegardes (point sensible)
 
-- **Existant** : `backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
+- **Satisfactory** : `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
   `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_satisfactory/<serveur>`. Défaut : le
-  `--delete` propage aussi une suppression ou une corruption. **Rien d'autre n'est sauvegardé.**
-- **Remplaçant** : `scripts/backup-snapshots.sh` (instantanés datés avec `rsync --link-dest`, rétention `KEEP=30`,
-  garde-fou `.backup-target`, code retour non nul si une cible obligatoire manque), configuré par
-  `scripts/backup-targets.conf`. Les cibles préfixées par `?` sont facultatives.
-- **Non vérifié** : le script n'a été testé qu'avec un faux `rsync` (le vrai n'était pas installé). Les liens
-  physiques et le comportement face aux suppressions n'ont **pas** été validés. Lancer à la main une première fois.
+  `--delete` propage aussi une suppression ou une corruption. Gardé tel quel (décision du 2026-12-23).
+- **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 3 * * *`,
+  journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_satisfactory/docker/<date>/`,
+  rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
+  Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
+  `unifi_backup`. Audiobookshelf non retenu : ne fonctionne pas pour l’instant (2026-12-24), à revoir avec lui. `backup-snapshots.sh` (liens physiques, jamais testé)
+  retiré : le CIFS (`forceuid`, `nounix`) perd les propriétaires et ne garantit pas les liens physiques. Détails :
+  MIGRATION.md §9. **Non vérifié** : premier lancement, cron, test de restauration.
+- **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;
+  premier fichier `autobackup_9.5.21_20261224_0530_….unf`, 60 Ko, dans `autobackup/`) ; jamais de copie brute de `unifi_db`.
 - `/mnt/backups_satisfactory` = partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
   `credentials=/etc/.smbcredentials`, `nofail`). **Corrigé le 2026-12-21** : le montage échouait depuis le 2026-09-22 parce
   que `cifs-utils` (`mount.cifs`) n'était plus installé (sans lui, `credentials=` est ignoré : « bad option », puis
@@ -274,9 +282,8 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
   lancée à la main : les 10 serveurs identiques volume/NAS. Les volumes sont la référence (décision de l'utilisateur) : copies
   locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` supprimées le 2026-12-21.
   Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
-- **Inconnue** : la destination accepte-t-elle les liens physiques (CIFS parfois non) pour `backup-snapshots.sh`.
-- Compléments à prévoir : copie hors VM et hors NAS source (restic, autre machine) pour mondes de jeu et UniFi,
-  sauvegarde des VMs dans ESXi, sauvegarde Portainer (*Settings → Backup*), test de restauration.
+- Compléments à prévoir : copie hors NAS (restic, Hyper Backup vers disque externe ou cloud) pour mondes de jeu et UniFi,
+  sauvegarde des VMs dans ESXi, Portainer (*Settings → Backup*, fait le 2026-12-23) après chaque changement important.
 - Reconstruction à zéro : les volumes `external` doivent exister avant le déploiement. Les volumes CIFS `DS920-*`
   (identifiants hors Git) et le réseau macvlan sont à recréer à la main.
 
