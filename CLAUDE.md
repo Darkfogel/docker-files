@@ -213,7 +213,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 - **UniFi : migré sur diaspola le 2026-12-22** (stack `unifi`, Repository `refs/heads/main`, volumes `unifi_*`,
   sauvegarde `.unf` restaurée). Contrôleur **9.5.21** : `jacobalberty/unifi@sha256:e21d932b…` (ex-`:latest` du
   2025-10-14), Mongo `mongo:3.6@sha256:146c1fd9…` (3.6.23) : ne pas changer pendant la migration.
-  **Inform Host Override = `unifi.int.zenobia.ca`** (enregistrement local Pi-hole → **192.168.0.65**) : déplacer le
+  **Inform Host Override = `unifi.int.zenobia.ca`** (enregistrement local Pi-hole → **192.168.0.65**, **seul enregistrement `int.` de Pi-hole** avec `loktar.home.zetegenia.ca` → .169 ; supprimé par erreur le 2026-12-22 avec les anciens noms en .66, USG « offline » le 2026-12-27, recréé le même jour : ne pas le retirer en faisant le ménage ; contrôle `docker exec pihole pihole-FTL --config dns.hosts`) : déplacer le
   contrôleur = changer cet enregistrement, rien sur les équipements. Après changement, l'USG peut garder une réponse
   vide en cache : `clear dns forwarding cache` (SSH sur l'USG). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
   (192.168.0.1, résolveur `127.0.0.1` = son dnsmasq), USW 16 PoE, Nano HD. Secours si un équipement perd le contrôleur :
@@ -241,7 +241,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 ## Projets futurs (hors migration, à discuter un autre jour)
 
-- **Domaine AD `zenobia.local`** (192.168.0.50 = Synology DS920, .51) : ne sert plus qu'aux droits du NAS. Revoir la
+- **Domaine AD `zenobia.local`** (contrôleur de domaine `malano.zenobia.local` = 192.168.0.50, et .51 ; NAS DS920 = .60, adresse statique prévue dans DSM, DNS = USG qui transmet `zenobia.local` aux contrôleurs) : ne sert plus qu'aux droits du NAS. Revoir la
   sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
 - **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
 - **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
