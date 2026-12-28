@@ -289,7 +289,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   MIGRATION.md §9. **Vérifié le 2026-12-24** : premier lancement sans erreur (7 archives, 61 Mo), cron en place, restauration de `npm_data` dans un volume de test identique à l’original (noms, droits, propriétaires, tailles, dates des fichiers ; seules les dates des dossiers diffèrent, tar de busybox).
 - **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;
   premier fichier `autobackup_9.5.21_20261224_0530_….unf`, 60 Ko, dans `autobackup/`) ; jamais de copie brute de `unifi_db`.
-- `/mnt/backups_docker` = partage NAS `//192.168.0.60/backups_docker` (fstab, cifs, (renommé de `backups_satisfactory` le 2026-12-28 ; ancien point de montage `/mnt/backups_satisfactory`)
+- `/mnt/backups_docker` = partage NAS `//192.168.0.60/backups_docker` (renommé de `backups_satisfactory` le 2026-12-28, ancien point de montage `/mnt/backups_satisfactory` ; fstab, cifs,
   `credentials=/etc/.smbcredentials`, `nofail`). **Corrigé le 2026-12-21** : le montage échouait depuis le 2026-09-22 parce
   que `cifs-utils` (`mount.cifs`) n'était plus installé (sans lui, `credentials=` est ignoré : « bad option », puis
   `STATUS_LOGON_FAILURE`) ; à cause de `nofail`, le cron écrivait en silence sur le disque de la VM. `cifs-utils` réinstallé,
