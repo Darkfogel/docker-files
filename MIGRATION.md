@@ -229,8 +229,8 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 ### Ce qui est sauvegardé (décision du 2026-12-23)
 | Quoi | Comment | Où |
 |---|---|---|
-| Satisfactory (dossier `saved` de chaque volume) | `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_satisfactory/<serveur>` |
-| Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_satisfactory/docker/<AAAA-MM-JJ>/` |
+| Satisfactory (dossier `saved` de chaque volume) | `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
+| Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_docker/docker/<AAAA-MM-JJ>/` |
 
 Non sauvegardés : Audiobookshelf (ne fonctionne pas pour l’instant, 2026-12-24 : sauvegarde à décider quand il sera réparé ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
 de MongoDB incohérente : le `.unf` suffit), volumes de jeu hors Satisfactory (futurs serveurs : à décider à leur arrivée).
@@ -255,7 +255,7 @@ chmod +x /usr/local/bin/backup-volumes.sh
 ### Restauration (à tester une fois, puis après chaque changement du script)
 Conteneur arrêté, puis :
 ```bash
-docker run --rm -v <volume>:/v -v /mnt/backups_satisfactory/docker/<AAAA-MM-JJ>:/b:ro alpine sh -c 'tar xzf /b/<volume>.tgz -C /v'
+docker run --rm -v <volume>:/v -v /mnt/backups_docker/docker/<AAAA-MM-JJ>:/b:ro alpine sh -c 'tar xzf /b/<volume>.tgz -C /v'
 ```
 Test sans risque : restaurer dans un volume neuf (`docker volume create test-restore`) et comparer
 (`ls -lan`, propriétaires compris) avec l'original. Une sauvegarde jamais restaurée n'est pas une sauvegarde.

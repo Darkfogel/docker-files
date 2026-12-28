@@ -17,7 +17,7 @@
 # Pi-hole Teleporter). UniFi : seulement unifi_backup (.unf), jamais la copie brute de MongoDB (unifi_db).
 set -uo pipefail
 
-MOUNT="${MOUNT:-/mnt/backups_satisfactory}"          # partage NAS //192.168.0.60/backups_satisfactory (fstab)
+MOUNT="${MOUNT:-/mnt/backups_docker}"               # partage NAS //192.168.0.60/backups_docker (fstab)
 BACKUP_DIR="${BACKUP_DIR:-$MOUNT/docker}"
 KEEP="${KEEP:-30}"                                    # nombre de jours conservés
 IMAGE="${IMAGE:-alpine:3}"
