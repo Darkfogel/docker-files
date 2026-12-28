@@ -182,8 +182,8 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; reste la copie hors NAS et Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
-3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). Reste : limiter la
-   source de 6281 (Hyper Backup Vault) si un NAS distant l’utilise, sinon la retirer.
+3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé (NAS distant qui
+   sauvegarde vers le DS920, confirmé le 2026-12-28).
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
    `unifi-controller_*` sur pogrom), conteneurs arrêtés, ancienne image `portainer/portainer-ce:latest`,
@@ -248,7 +248,7 @@ Liste lue en lecture seule : `docker exec unifi-mongo-1 mongo --quiet unifi --ev
 | Nginx-Proxy-Manager | 80, 443 | .65 | seul accès web depuis Internet ; l’admin NPM (81) n’est pas redirigée |
 | Satisfactory-Ports | 7900-7960, 8900-8960 | .65 | jeu + messagerie de tous les serveurs (élargie le 2026-12-27 pour `satisfactory-1.2`, 7951/8951) |
 | Plex | 32400 | NAS .60 | gardée |
-| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault ; source `any` |
+| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (limitable à l’IP publique du NAS distant) |
 
 Retirées le 2026-12-27 : 22, 873, 5000, 5001, 5005, 5006 vers le NAS (SSH, DSM et WebDAV exposés à Internet),
 Synology-Web (9080 → 80 du NAS, HTTP), Subnautica (11000/udp, jeu retiré), Tarkov (6969 → .171).
