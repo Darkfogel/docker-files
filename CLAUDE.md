@@ -147,7 +147,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 - **`cifs-utils` disparu** (constaté le 2026-12-21, absent depuis au moins le redémarrage du 2026-09-22) : le montage fstab
   du NAS de sauvegarde échoue en silence (`nofail`), les volumes Docker `DS920-*` montent quand même (le noyau reçoit
   l'utilisateur et le mot de passe directement), ce qui masque le problème. Vérifier après chaque mise à jour et redémarrage :
-  `rpm -q cifs-utils`, `systemctl --failed`, `findmnt /mnt/backups_satisfactory`.
+  `rpm -q cifs-utils`, `systemctl --failed`, `findmnt /mnt/backups_docker`.
 - **Liste de serveurs de gluetun périmée** (constaté le 2026-12-21, image du 2026-12-01) : serveurs PIA de Montréal
   injoignables (« TLS key negotiation failed »), redirection de port en échec à Toronto (« certificate is valid for
   Server-…-8a, not Server-…-4a »). Correctif : volume `gluetun_data:/gluetun`, mise à jour manuelle
@@ -278,10 +278,10 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 ## Sauvegardes (point sensible)
 
 - **Satisfactory** : `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
-  `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_satisfactory/<serveur>`. Défaut : le
+  `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_docker/<serveur>`. Défaut : le
   `--delete` propage aussi une suppression ou une corruption. Gardé tel quel (décision du 2026-12-23).
 - **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 3 * * *`,
-  journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_satisfactory/docker/<date>/`,
+  journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_docker/docker/<date>/`,
   rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
   Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
   `unifi_backup`. Audiobookshelf non retenu : ne fonctionne pas pour l’instant (2026-12-24), à revoir avec lui. `backup-snapshots.sh` (liens physiques, jamais testé)
@@ -289,7 +289,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   MIGRATION.md §9. **Vérifié le 2026-12-24** : premier lancement sans erreur (7 archives, 61 Mo), cron en place, restauration de `npm_data` dans un volume de test identique à l’original (noms, droits, propriétaires, tailles, dates des fichiers ; seules les dates des dossiers diffèrent, tar de busybox).
 - **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;
   premier fichier `autobackup_9.5.21_20261224_0530_….unf`, 60 Ko, dans `autobackup/`) ; jamais de copie brute de `unifi_db`.
-- `/mnt/backups_satisfactory` = partage NAS `//192.168.0.60/backups_satisfactory` (fstab, cifs,
+- `/mnt/backups_docker` = partage NAS `//192.168.0.60/backups_docker` (renommé de `backups_satisfactory` le 2026-12-28, ancien point de montage `/mnt/backups_satisfactory` ; fstab, cifs,
   `credentials=/etc/.smbcredentials`, `nofail`). **Corrigé le 2026-12-21** : le montage échouait depuis le 2026-09-22 parce
   que `cifs-utils` (`mount.cifs`) n'était plus installé (sans lui, `credentials=` est ignoré : « bad option », puis
   `STATUS_LOGON_FAILURE`) ; à cause de `nofail`, le cron écrivait en silence sur le disque de la VM. `cifs-utils` réinstallé,
