@@ -277,8 +277,8 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 
 ## Sauvegardes (point sensible)
 
-- **Satisfactory** : `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` de
-  `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_docker/<serveur>`. Défaut : le
+- **Satisfactory** : `scripts/backup-satisfactory.sh` (dans le dépôt depuis le 2026-12-28, installé dans `/usr/local/bin`), cron `0 3 * * *`, miroir `rsync -a --delete` de
+  `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_docker/satisfactory/<serveur>`. Défaut : le
   `--delete` propage aussi une suppression ou une corruption. Gardé tel quel (décision du 2026-12-23).
 - **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 3 * * *`,
   journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_docker/docker/<date>/`,
@@ -327,7 +327,7 @@ Tools/
   audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
   _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)
 Infra/portainer/                  (CLI, pas via Portainer)
-scripts/                          sauvegardes, migration, aide ; cloné dans /opt/docker-files sur diaspola
+scripts/                          sauvegardes, migration, aide ; installés sur diaspola par curl dans /usr/local/bin (pas de git sur l’hôte)
 MIGRATION.md  README.md  renovate.json
 ```
 

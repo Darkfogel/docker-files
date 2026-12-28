@@ -229,7 +229,7 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 ### Ce qui est sauvegardé (décision du 2026-12-23)
 | Quoi | Comment | Où |
 |---|---|---|
-| Satisfactory (dossier `saved` de chaque volume) | `/usr/local/bin/backup-satisfactory.sh`, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
+| Satisfactory (dossier `saved` de chaque volume) | `scripts/backup-satisfactory.sh` (installé dans `/usr/local/bin`), vers `satisfactory/<serveur>` du partage, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
 | Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_docker/docker/<AAAA-MM-JJ>/` |
 
 Non sauvegardés : Audiobookshelf (ne fonctionne pas pour l’instant, 2026-12-24 : sauvegarde à décider quand il sera réparé ; bibliothèque sur le NAS), `unifi_db` (copie à chaud

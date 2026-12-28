@@ -2,7 +2,7 @@
 # Sauvegarde quotidienne des volumes Docker des outils de diaspola : une archive .tgz par volume et par jour,
 # créée dans un conteneur alpine (l'hôte Photon n'a pas tar). L'archive conserve propriétaires et droits
 # (UniFi = 999, etc.) : la destination CIFS (forceuid, nounix) ne le ferait pas pour des fichiers copiés.
-# Satisfactory : NON concerné (miroir séparé, /usr/local/bin/backup-satisfactory.sh).
+# Satisfactory : NON concerné (miroir séparé, scripts/backup-satisfactory.sh → $MOUNT/satisfactory/).
 #
 # Installation sur diaspola (pas de git sur l'hôte) :
 #   curl -fsSL -o /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
