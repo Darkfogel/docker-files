@@ -248,7 +248,7 @@ Liste lue en lecture seule : `docker exec unifi-mongo-1 mongo --quiet unifi --ev
 | Nginx-Proxy-Manager | 80, 443 | .65 | seul accès web depuis Internet ; l’admin NPM (81) n’est pas redirigée |
 | Satisfactory-Ports | 7900-7960, 8900-8960 | .65 | jeu + messagerie de tous les serveurs (élargie le 2026-12-27 pour `satisfactory-1.2`, 7951/8951) |
 | Plex | 32400 | NAS .60 | gardée |
-| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (limitable à l’IP publique du NAS distant) |
+| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (NAS distant sans IP fixe : pas de filtre possible dans l’USG ; pistes : pare-feu DSM limité au pays, ou Tailscale entre les deux NAS et fermer 6281) |
 
 Retirées le 2026-12-27 : 22, 873, 5000, 5001, 5005, 5006 vers le NAS (SSH, DSM et WebDAV exposés à Internet),
 Synology-Web (9080 → 80 du NAS, HTTP), Subnautica (11000/udp, jeu retiré), Tarkov (6969 → .171).
