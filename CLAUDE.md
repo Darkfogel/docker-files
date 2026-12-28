@@ -267,6 +267,11 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
   l'USG ; UniFi et NPM déplacés par copie de volumes (ou IP flottante keepalived/VRRP plus tard) ; script de
   déplacement de volumes dans `scripts/` ; un seul Portainer, agent sur l'autre hôte. Limite : même ESXi.
+- **Renommer le dépôt `docker-files`** (en `homelab` par ex.) : gardé tel quel le 2026-12-28 (décision de l'utilisateur) ;
+  à revoir à l'arrivée du 2e hôte ou du premier contenu hors Docker (ESXi, NAS, réseau, Tailscale). À corriger alors :
+  URL de chaque stack Portainer (GitHub redirige l'ancien nom, mais plus si un dépôt est recréé sous ce nom), URL curl
+  des scripts (en-têtes, MIGRATION.md §9), commande G2 (MIGRATION.md §11), doc ; Renovate suit seul. Le dossier local
+  peut garder son nom (la mémoire de Claude Code est rangée selon son chemin).
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
 - **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
