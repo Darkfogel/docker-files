@@ -6,7 +6,7 @@
 # Secrets (mot de passe web) : variable Portainer, jamais dans Git.
 services:
   pihole:
-    image: pihole/pihole:2025.11.1@sha256:91dc91ddd413bf461c283204558f8f21839851e9824799075a7ceff7c77eea40   # 2025.11.1, image en service le 2026-12-22
+    image: pihole/pihole:2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026   # 2025.11.1, image en service le 2026-12-22
     container_name: pihole
     restart: unless-stopped
     ports:
