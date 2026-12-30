@@ -118,4 +118,4 @@ Règles :
 3. Compose path : la colonne « Compose path ».
 4. Environment variables : *Advanced mode*, coller l'attribut `Environment` de l'entrée KeePass de la stack
    (noms attendus : `.env.example` du dossier).
-5. *GitOps updates* : seulement pour `porkbun-ddns` (pas pour les jeux, Pi-hole, NPM, UniFi).
+5. *GitOps* : polling de 5 min sur la source Portainer `docker-files` (2026-12-29), pour toutes les stacks : une PR fusionnée est déployée sous 5 min.
