@@ -263,8 +263,11 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 
 - **Domaine AD `zenobia.local`** (contrôleur de domaine `malano.zenobia.local` = 192.168.0.50, et .51 ; NAS DS920 = .60, adresse statique dans DSM (fait, vérifié le 2026-12-29), DNS = USG qui transmet `zenobia.local` aux contrôleurs) : ne sert plus qu'aux droits du NAS. Revoir la
   sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
-- **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
-- **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
+- **Domaines centralisés chez Porkbun** (fait ; signalé le 2026-12-29) : `zenobia.ca` transféré de whc.ca, serveurs de noms
+  `*.ns.porkbun.com` vérifiés ; `zetegenia.ca` y était déjà. A de `zenobia.ca` = 149.56.225.6 (hébergement web, hors homelab).
+  `int.zenobia.ca` reste une zone locale de Pi-hole (non publiée). Pour porkbun-ddns ou NPM (DNS-01) sur `zenobia.ca` :
+  activer *API Access* pour ce domaine dans Porkbun (réglage par domaine), mêmes clés API que `zetegenia.ca`.
+- **Accès depuis Internet** : possible maintenant que `zenobia.ca` est chez Porkbun : `home.zenobia.ca` (DDNS, 2e domaine dans porkbun-ddns) + CNAME par service, NPM avec Access Lists ; pour UniFi et
   Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
 - **Tailscale entre les deux Synology** (proposé le 2026-12-29) : réseau privé WireGuard, adresses `100.x` fixes, aucun port
   à ouvrir. But : fermer la redirection **6281** (NAS de la mère → DS920, Hyper Backup Vault, source `any` faute d’IP fixe)
@@ -275,7 +278,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   DS920 (mêmes versions, test), puis retrait de la redirection 6281 et de la règle pare-feu DSM. Gratuit (forfait
   personnel). Demande un accès admin au NAS de la mère (SSH). Suite possible : accès distant à Portainer/UniFi (projet
   ci-dessus) avec Tailscale sur le téléphone et un *subnet router* pour 192.168.0.0/24.
-- **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01).
+- **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01 par l’API Porkbun, possible depuis le transfert).
 - **Deuxième hôte Docker** (décision 1 révisée) : pogrom gardée ou remontée (Photon 5 neuve recommandée), même
   config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
   l'USG ; UniFi et NPM déplacés par copie de volumes (ou IP flottante keepalived/VRRP plus tard) ; script de
