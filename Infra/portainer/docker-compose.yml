@@ -4,7 +4,7 @@
 #
 #   docker run -d --name portainer --restart=always -p 8000:8000 -p 9443:9443 \
 #     -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
-#     portainer/portainer-ce:2.45.5@sha256:5511b5ce4f5d40edc4cacb639e1e901cb13483caebbe921fd8b2818bfe556d6a
+#     portainer/portainer-ce:2.45.6@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f
 #
 # Mise à jour (quand Renovate propose une version et que la PR est fusionnée) :
 #   1. Settings → Backup Portainer (fichier copié hors de la VM) ;

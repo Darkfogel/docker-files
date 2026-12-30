@@ -16,7 +16,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "UniFi + Mongo 3.6 : figés pendant la migration (CLAUDE.md, garde-fous) ; approbation manuelle",
+      "description": "UniFi + Mongo 3.6 : approbation manuelle (le contrôleur gère le réseau)",
       "matchFileNames": ["Tools/unifi/**"],
       "dependencyDashboardApproval": true
     },
@@ -25,6 +25,11 @@
       "matchFileNames": ["Tools/unifi/**"],
       "matchPackageNames": ["mongo"],
       "allowedVersions": "3.6"
+    },
+    {
+      "description": "Contrôleur UniFi : pas au-delà de 10.6, dernière version qui gère l'USG-Pro-4 (Network 11 l'abandonne) ; à lever au remplacement du routeur",
+      "matchPackageNames": ["jacobalberty/unifi"],
+      "allowedVersions": "<10.7"
     }
   ]
 }

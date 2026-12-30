@@ -21,7 +21,7 @@
 #   Pas de guillemet (") dans GLUETUN_CONTROL_* : ils sont insérés dans du JSON.
 services:
   gluetun:
-    image: qmcgaw/gluetun:latest@sha256:c82194893755302d2c4207e8a1a78a465eda14ca905e840b67b52bd248e82c44   # build latest du 2026-12-01 (aucun tag de version ne correspond) ; passer à une version v3.x par une mise à jour volontaire
+    image: qmcgaw/gluetun:latest@sha256:c82194893755302d2c4207e8a1a78a465eda14ca905e840b67b52bd248e82c44   # build latest (digest suivi par Renovate) ; passer à une version v3.x par une mise à jour volontaire
     container_name: gluetun
     restart: unless-stopped
     stop_grace_period: 30s

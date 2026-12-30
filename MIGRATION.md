@@ -304,7 +304,7 @@ Choix : **`main` pour toutes les stacks**, protégée (modifications par pull re
 vague validée** (`deploy-AAAA-MM-JJ`). Un serveur de jeu ne change donc que si tu cliques *Pull and redeploy* ;
 les tags servent à revenir en arrière, pas à déployer au quotidien.
 
-GitOps (*Automatic updates*) : activé seulement pour `porkbun-ddns` (`audiobookshelf-01` retiré le 2026-12-29). Désactivé pour les jeux
+GitOps : depuis Portainer 2.45, polling sur la **source** `docker-files` (5 min, activé le 2026-12-29) pour toutes les stacks ; fusionner = déployer. (Ancien choix : seulement porkbun-ddns.) Avant, désactivé pour les jeux
 (un redéploiement coupe les joueurs), Pi-hole (coupure DNS), NPM et UniFi (accès réseau).
 
 ### Étapes

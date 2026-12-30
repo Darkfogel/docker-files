@@ -6,7 +6,7 @@
 # Prérequis : réseau `proxy` (scripts/00-create-networks.sh).
 services:
   app:
-    image: jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de   # 2.13.5, image en service sur shangrila (2026-12-22)
+    image: jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de   # 2.17.1 depuis le 2026-12-29 (base migrée : revenir en 2.13.5 = restaurer aussi npm_data)
     restart: unless-stopped
     ports:
       - "80:80"

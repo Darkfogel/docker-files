@@ -33,12 +33,11 @@ Après chaque action faite : la retirer de ce tableau.
 | **pogrom** | agent Portainer 2.33.2 ; ancien serveur Portainer (conteneur `Portainer`, port 9000) **arrêté le 2026-12-23** (`--restart=no`, conservé) ; UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
-Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1 ; image `robtme/satisfactory-server` partout depuis le 2026-12-23, nouveau nom de `wolveix/...`, même projet et mêmes digests),
+Satisfactory ×9 en service le 2026-12-29 (4 stacks : Mario ×3, Chef ×3 dont `satisfactory-1.2`, Enfants ×2, JC ×1 ; mario-05 retiré, volume conservé ; image `robtme/satisfactory-server:v1.10.0` partout, déployée le 2026-12-29 ; nouveau nom de `wolveix/...`, même projet),
 Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf (retiré le 2026-12-29),
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
 Images : toutes épinglées par digest depuis le 2026-12-23.
 
-> Écart à vérifier : l'audit compte Chef ×3, le compose `Servers-Chef` n'en déclare que 2 (`chef-01`, `chef-02`).
 
 ## Décisions prises
 
@@ -65,7 +64,8 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
    retiré de ce dépôt, récupérable via `git show pre-migration-2026-12:Tools/Traefik/docker-compose.yml`
    (tag à créer, MIGRATION.md §11 G1).
 8. **Git : toutes les stacks suivent `refs/heads/main`** ; tags `deploy-AAAA-MM-JJ` comme points de retour ;
-   GitOps auto seulement pour porkbun-ddns (audiobookshelf-01 retiré le 2026-12-29). Plan de bascule : MIGRATION.md §11.
+   **Déploiement automatique** (2026-12-29) : polling toutes les 5 min sur la source Portainer `docker-files`, pour **toutes**
+   les stacks Git : **fusionner une PR = la déployer** (jeux et UniFi : fusionner hors des heures d’usage). Plan de bascule : MIGRATION.md §11.
 9. **Chemins des compose déjà déployés conservés** (`servers-docker-compose.yml`, etc.) pour permettre la bascule
    sur place ; les nouvelles stacks utilisent `docker-compose.yml`.
 10. **Minecraft Ben et Subnautica Phil retirés** (décision du 2026-12-19) : compose déplacés dans `Games/_archive/`,
@@ -112,7 +112,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 ## Ce qui est fait
 
 - **Photon OS de diaspola** : noyau 6.12.122, Docker 29.8.0, tdnf 3.6.7, rpm 6.1.1. `tdnf check-update` ne propose plus rien.
-- **Portainer de diaspola** : 2.45.5 (image épinglée), conteneur recréé en `docker run` (ports 8000 et 9443,
+- **Portainer de diaspola** : 2.45.6 (image épinglée, mise à jour le 2026-12-29), conteneur recréé en `docker run` (ports 8000 et 9443,
   `--restart=always`, volume `portainer_data`). Ancien conteneur `portainer-old` supprimé. **Seul Portainer** depuis le 2026-12-23 (gère shangrila et pogrom par agents ; sauvegarde faite le 2026-12-23, NAS + mot de passe dans KeePass). Mise à jour : en-tête de `Infra/portainer/docker-compose.yml`.
 - **Dépôt `docker-stacks`** (généré dans le projet Claude) **fusionné dans ce dépôt le 2026-12-19** : scripts,
   `MIGRATION.md`, `renovate.json`, stacks UniFi, qBittorrent+Gluetun, Zomboid, MineOS, Barotrauma (archive),
@@ -168,6 +168,13 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
   bridge : la connexion reste bloquée). Dans NPM, le viser par **nom de conteneur et port interne**
   (`https://pihole:443`, `https://unifi-controller-1:8443`). Les services sur un autre réseau
   (qbittorrent, portainer) restent visés par `192.168.0.65:<port>`.
+- **Portainer 2.45 : le polling GitOps se règle sur la source**, plus sur la stack (*App Delivery → Sources → docker-files →
+  Polling*) ; il vaut pour toutes les stacks de la source. Une 2e source sur la même URL est refusée (« same URL and
+  credentials »). Il était **désactivé** : porkbun-ddns, censée être en GitOps auto, tournait encore le commit du 2026-12-19
+  et Chef/Enfants/JC l’image `wolveix:latest` d’avant l’épinglage. Activé le 2026-12-29 (5 min) après avoir tout aligné sur
+  `main`. Contrôle : page de la stack, *Commit* = tête de `main` ; `docker ps` (image avec tag et digest).
+- **Un *Pull and redeploy* Portainer prend 1 à 2 minutes** : vérifier après le message de succès, pas avant (l’ancien
+  conteneur tourne encore pendant le téléchargement de l’image).
 - **NPM ne recharge pas nginx après un renouvellement automatique** (constaté le 2026-12-23, NPM 2.13.5) : certbot
   réussit (« all renewals succeeded », nouveau `certN.pem` dans `npm_letsencrypt`), mais nginx sert l'ancien certificat
   jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochain vers le 2027-02-21) :
@@ -198,7 +205,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
-| Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, PR le lundi avant 6 h, aucune fusion automatique ; porkbun-ddns en GitOps auto : une PR fusionnée est déployée aussitôt |
+| Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, UniFi plafonné à 10.6, PR le lundi avant 6 h, aucune fusion automatique ; **toute PR fusionnée est déployée par le polling Portainer (≤ 5 min)** ; dans le Dashboard, les cases ne suivent pas l’ordre attendu : lire le libellé avant de cocher (PR UniFi v10 créée par erreur le 2026-12-29, fermée) ; première vague appliquée le 2026-12-29 (NPM 2.17.1, Pi-hole 2026.12.0, Portainer 2.45.6, gluetun, bash, porkbun, Satisfactory v1.10.0 partout) |
 
 ## Problèmes ouverts (non résolus)
 
@@ -324,7 +331,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 - Pas de secrets, clés API ni mots de passe dans Git ni dans les logs collés. Ne pas lire le contenu des
   `secrets.env` locaux (noms de variables seulement).
 - Pas de `tdnf update -y` à l'aveugle ; pas de redémarrage sans snapshot ESXi et sans avoir vérifié `/boot/photon.cfg`.
-- Ne pas mettre à jour Mongo 3.6 ni UniFi pendant la migration (même version, même image).
+- Ne pas mettre à jour Mongo 3.6 ; UniFi plafonné à 10.6 par Renovate (USG-Pro-4) : v10 = projet à part, lié au remplacement du routeur.
 - Ne pas déplacer/renommer un compose déployé, ni supprimer une branche suivie par Portainer, sans repointer la stack.
 - Syntaxe des 15 compose validée le 2026-12-19 (MIGRATION.md §11 G2) ; à refaire après chaque modification.
   L'existence des volumes `external` n'est pas vérifiée par cette commande.
