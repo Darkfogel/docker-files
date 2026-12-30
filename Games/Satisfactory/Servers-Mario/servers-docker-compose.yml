@@ -6,7 +6,7 @@
 #   puis supprimer comme les autres orphelins (MIGRATION.md §8).
 
 x-satisfactory: &satisfactory
-  image: robtme/satisfactory-server:v1.9.11@sha256:ac252dba41653eb21c6feed94b577f98fa152f5792b1aeff2ce11fe364355137   # en service le 2026-12-23 ; retard d'une version sur les autres stacks (v1.10.0) : mise à jour à faire volontairement
+  image: robtme/satisfactory-server:v1.10.0@sha256:ca895e72c78a586c4b9f50774a852f53915dc7299977af5ba26978607fad9213   # en service le 2026-12-23 ; retard d'une version sur les autres stacks (v1.10.0) : mise à jour à faire volontairement
   restart: unless-stopped
   stop_grace_period: 60s   # laisse le temps de sauvegarder à l'arrêt (10 s par défaut)
   deploy:
