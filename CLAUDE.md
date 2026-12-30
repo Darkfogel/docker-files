@@ -264,7 +264,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 - **Domaine AD `zenobia.local`** (contrôleur de domaine `malano.zenobia.local` = 192.168.0.50, et .51 ; NAS DS920 = .60, adresse statique dans DSM (fait, vérifié le 2026-12-29), DNS = USG qui transmet `zenobia.local` aux contrôleurs) : ne sert plus qu'aux droits du NAS. Revoir la
   sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
 - **Domaines centralisés chez Porkbun** (fait ; signalé le 2026-12-29) : `zenobia.ca` transféré de whc.ca, serveurs de noms
-  `*.ns.porkbun.com` vérifiés ; `zetegenia.ca` y était déjà. A de `zenobia.ca` = 149.56.225.6 (hors homelab ; à identifier : ancien hébergement whc ?).
+  `*.ns.porkbun.com` vérifiés ; `zetegenia.ca` y était déjà. A de `zenobia.ca` = 149.56.225.6 : ancien hébergement whc, rien d’hébergé (confirmé le 2026-12-29) ; libre de changer.
   `int.zenobia.ca` reste une zone locale de Pi-hole (non publiée). Pour porkbun-ddns ou NPM (DNS-01) sur `zenobia.ca` :
   activer *API Access* pour ce domaine dans Porkbun (réglage par domaine), mêmes clés API que `zetegenia.ca`.
 - **Accès depuis Internet** : possible maintenant que `zenobia.ca` est chez Porkbun : `home.zenobia.ca` (DDNS, 2e domaine dans porkbun-ddns) + CNAME par service, NPM avec Access Lists ; pour UniFi et
