@@ -15,6 +15,7 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 | **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
 | **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; certificat `*.home.zetegenia.ca` **renouvelé par le NPM de diaspola le 2026-12-23** (valable jusqu'au 2027-03-23, vérifié), test depuis Internet (4G) fait le 2026-12-23 |
 | **2027-01-12** | Sur pogrom : supprimer la stack `unifi_controller_stack` (Portainer, **sans** cocher les volumes), puis ses volumes `unifi_controller_stack_*` et `/data/compose/11` ; ou simplement éteindre/remonter pogrom (décision 1 révisée) | UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée le même jour ; sauvegardes automatiques `.unf` vérifiées dans `unifi_backup` sur diaspola le 2026-12-24 |
+| **2027-01-19** | Supprimer les volumes `audiobookshelf-01_audiobooks-config` et `audiobookshelf-01_audiobooks-metadata` (`docker volume rm`, un par un) | Audiobookshelf retiré le 2026-12-29 (décision de l'utilisateur : peu utilisé, hors service) ; stack à supprimer dans Portainer **sans** les volumes, Proxy Host NPM `audiobookshelf.home.zetegenia.ca` à retirer ; **pas d'archive** (décision : aucune donnée utile) ; compose dans `Tools/_archive/audiobookshelf/` |
 
 Après chaque action faite : la retirer de ce tableau.
 
@@ -27,15 +28,15 @@ Après chaque action faite : la retirer de ce tableau.
 
 | VM | Rôle actuel | État |
 |---|---|---|
-| **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, UniFi, Audiobookshelf, DDNS, Portainer | **À jour** |
+| **diaspola** (hostname `photon-machine`) | jeux, qBittorrent+Gluetun, Pi-hole, UniFi, DDNS, Portainer | **À jour** |
 | **shangrila** | agent Portainer 2.33.2 seulement (NPM migré sur diaspola le 2026-12-22, stack arrêtée) | Docker 23.0.2 ; à éteindre après l'échéance |
 | **pogrom** | agent Portainer 2.33.2 ; ancien serveur Portainer (conteneur `Portainer`, port 9000) **arrêté le 2026-12-23** (`--restart=no`, conservé) ; UniFi migré sur diaspola le 2026-12-22, ancienne stack arrêtée | Docker 23.0.2, MAJ en attente ; futur 2e hôte (décision 1 révisée) |
 
 ### diaspola : conteneurs (audit du 2026-12-17)
 Satisfactory ×11 (4 stacks : Mario ×4 `robtme/...`, Chef ×3, Enfants ×2, JC ×1 ; image `robtme/satisfactory-server` partout depuis le 2026-12-23, nouveau nom de `wolveix/...`, même projet et mêmes digests),
-Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf,
+Zomboid (retiré le 2026-12-20), Subnautica Nitrox, Minecraft Ben, MineOS (macvlan, retiré le 2026-12-21), qBittorrent+Gluetun, Pi-hole, Audiobookshelf (retiré le 2026-12-29),
 porkbun-ddns, Portainer. Anciens conteneurs arrêtés : barotrauma-phil-01, minecraft-01, minecraft-ben-01.
-Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : build `:edge`).
+Images : toutes épinglées par digest depuis le 2026-12-23.
 
 > Écart à vérifier : l'audit compte Chef ×3, le compose `Servers-Chef` n'en déclare que 2 (`chef-01`, `chef-02`).
 
@@ -64,7 +65,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
    retiré de ce dépôt, récupérable via `git show pre-migration-2026-12:Tools/Traefik/docker-compose.yml`
    (tag à créer, MIGRATION.md §11 G1).
 8. **Git : toutes les stacks suivent `refs/heads/main`** ; tags `deploy-AAAA-MM-JJ` comme points de retour ;
-   GitOps auto seulement pour porkbun-ddns et audiobookshelf-01. Plan de bascule : MIGRATION.md §11.
+   GitOps auto seulement pour porkbun-ddns (audiobookshelf-01 retiré le 2026-12-29). Plan de bascule : MIGRATION.md §11.
 9. **Chemins des compose déjà déployés conservés** (`servers-docker-compose.yml`, etc.) pour permettre la bascule
    sur place ; les nouvelles stacks utilisent `docker-compose.yml`.
 10. **Minecraft Ben et Subnautica Phil retirés** (décision du 2026-12-19) : compose déplacés dans `Games/_archive/`,
@@ -165,13 +166,13 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 - **NPM et le réseau `proxy`** (constaté le 2026-12-22) : un service sur le même réseau Docker que NPM (`proxy` :
   pihole, unifi) n'est **pas** joignable par `192.168.0.65:<port publié>` depuis NPM (pas de *hairpin* sur un même
   bridge : la connexion reste bloquée). Dans NPM, le viser par **nom de conteneur et port interne**
-  (`https://pihole:443`, `https://unifi-controller-1:8443`). Les services sur un autre réseau (audiobookshelf,
-  qbittorrent, portainer) restent visés par `192.168.0.65:<port>`.
+  (`https://pihole:443`, `https://unifi-controller-1:8443`). Les services sur un autre réseau
+  (qbittorrent, portainer) restent visés par `192.168.0.65:<port>`.
 - **NPM ne recharge pas nginx après un renouvellement automatique** (constaté le 2026-12-23, NPM 2.13.5) : certbot
   réussit (« all renewals succeeded », nouveau `certN.pem` dans `npm_letsencrypt`), mais nginx sert l'ancien certificat
   jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochain vers le 2027-02-21) :
   `docker exec nginx-proxy-manager-app-1 nginx -s reload` (ou *Save* sur une fiche Proxy Host), puis contrôle
-  `echo | openssl s_client -connect 192.168.0.65:443 -servername audiobookshelf.home.zetegenia.ca | openssl x509 -noout -dates`.
+  `echo | openssl s_client -connect 192.168.0.65:443 -servername unifi.home.zetegenia.ca | openssl x509 -noout -dates`.
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
@@ -180,7 +181,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup validée le 2026-12-29 ; reste Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup validée le 2026-12-29. **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
 3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé (NAS distant qui
    sauvegarde vers le DS920, confirmé le 2026-12-28).
@@ -193,18 +194,14 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 
 | Fichier | Point |
 |---|---|
-| `Tools/audiobookshelf` | volumes `audiobookshelf-01_audiobooks-*` (vérifiés le 2026-12-23) ; image `:edge` épinglée : ne pas revenir à une version stable plus ancienne que le build en service (migration de base de données) |
 | `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
-| Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, PR le lundi avant 6 h, aucune fusion automatique ; audiobookshelf et porkbun-ddns en GitOps auto : une PR fusionnée est déployée aussitôt |
+| Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, PR le lundi avant 6 h, aucune fusion automatique ; porkbun-ddns en GitOps auto : une PR fusionnée est déployée aussitôt |
 
 ## Problèmes ouverts (non résolus)
 
-- **Audiobookshelf ne fonctionne pas** (signalé par l’utilisateur le 2026-12-24, cause non diagnostiquée) : à regarder plus
-  tard. Une fois réparé, décider s’il entre dans `scripts/backup-volumes.sh` (volumes `audiobookshelf-01_*` de config,
-  ≈ 20 Mo). Attention : stack en GitOps auto, une PR Renovate fusionnée la redéploie aussitôt.
 
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
@@ -257,7 +254,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 
 ## Projets futurs (hors migration, à discuter un autre jour)
 
-- **Domaine AD `zenobia.local`** (contrôleur de domaine `malano.zenobia.local` = 192.168.0.50, et .51 ; NAS DS920 = .60, adresse statique prévue dans DSM, DNS = USG qui transmet `zenobia.local` aux contrôleurs) : ne sert plus qu'aux droits du NAS. Revoir la
+- **Domaine AD `zenobia.local`** (contrôleur de domaine `malano.zenobia.local` = 192.168.0.50, et .51 ; NAS DS920 = .60, adresse statique dans DSM (fait, vérifié le 2026-12-29), DNS = USG qui transmet `zenobia.local` aux contrôleurs) : ne sert plus qu'aux droits du NAS. Revoir la
   sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
 - **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
 - **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
@@ -273,6 +270,9 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   des scripts (en-têtes, MIGRATION.md §9), commande G2 (MIGRATION.md §11), doc ; Renovate suit seul. Le dossier local
   peut garder son nom (la mémoire de Claude Code est rangée selon son chemin).
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
+- **Audiobookshelf** : retiré le 2026-12-29 (peu utilisé, hors service depuis le 2026-12-24, cause non diagnostiquée). Pour le
+  remonter : `Tools/_archive/audiobookshelf/docker-compose.yml` (image `:edge` du 2026-12-19, bibliothèque sur `DS920-Media`),
+  nouveaux volumes vides (anciens supprimés après le 2027-01-19), Proxy Host NPM à recréer ; décider alors de sa sauvegarde.
 - **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
 - **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
 - **Streams NPM** (TCP/UDP) : essais non fonctionnels, conservés tels quels dans `npm_data` (`7901` →
@@ -289,7 +289,7 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_docker/docker/<date>/`,
   rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
   Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
-  `unifi_backup`. Audiobookshelf non retenu : ne fonctionne pas pour l’instant (2026-12-24), à revoir avec lui. `backup-snapshots.sh` (liens physiques, jamais testé)
+  `unifi_backup`. `backup-snapshots.sh` (liens physiques, jamais testé)
   retiré : le CIFS (`forceuid`, `nounix`) perd les propriétaires et ne garantit pas les liens physiques. Détails :
   MIGRATION.md §9. **Vérifié le 2026-12-24** : premier lancement sans erreur (7 archives, 61 Mo), cron en place, restauration de `npm_data` dans un volume de test identique à l’original (noms, droits, propriétaires, tailles, dates des fichiers ; seules les dates des dossiers diffèrent, tar de busybox).
 - **UniFi** : sauvegardes `.unf` automatiques dans `unifi_backup` (réglage *Settings → System → Backups* activé, confirmé le 2026-12-24 ;
@@ -337,8 +337,8 @@ Games/
   Satisfactory/Servers-Chef/      server01-docker-compose.yml
   _archive/                       Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid, MineOS (retirées, ne pas déployer)
 Tools/
-  audiobookshelf/  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
-  _archive/arch-qbittorrentvpn/   (remplacé par qBittorrent + Gluetun)
+  nginx-proxy-manager/  pihole/  porkbun-ddns/  qbittorrent-vpn/  unifi/
+  _archive/                       arch-qbittorrentvpn (remplacé par qBittorrent + Gluetun), audiobookshelf (retiré le 2026-12-29)
 Infra/portainer/                  (CLI, pas via Portainer)
 scripts/                          sauvegardes, migration, aide ; installés sur diaspola par curl dans /usr/local/bin (pas de git sur l’hôte)
 MIGRATION.md  README.md  renovate.json

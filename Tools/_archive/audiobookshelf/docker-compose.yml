@@ -1,3 +1,5 @@
+# ARCHIVE : Audiobookshelf retiré le 2026-12-29 (décision de l'utilisateur : peu utilisé, hors service). Ne pas déployer.
+# Volumes gardés jusqu'au 2027-01-19 puis supprimés, sans archive (aucune donnée utile). Pour le remonter : CLAUDE.md, Projets futurs.
 # Stack Portainer : audiobookshelf-01   (VM diaspola)
 # Données : volumes audiobookshelf-01_audiobooks-config / -metadata (préfixe vérifié le 2026-12-23 par docker inspect).
 # Médias : partage NAS DS920-Media. Prérequis : réseau `proxy` (scripts/00-create-networks.sh).
