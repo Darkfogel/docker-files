@@ -54,7 +54,7 @@ services:
       - proxy
 
   logs:
-    image: bash:5.3.3@sha256:ae4668c2560999e65e89532cd2ad1b6688bb23298189f0bd229ef80fa4bd0831
+    image: bash:5.3.20@sha256:86e6fc84d9b6aee1501da6eeaf3b5c89b7c3dc2b57de12fa4c642d02f8b66fd1
     restart: unless-stopped
     depends_on:
       - controller
