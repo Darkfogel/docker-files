@@ -180,7 +180,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup en place (à valider : rotation, chiffrement, restauration) ; reste Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup validée le 2026-12-29 ; reste Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
 3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé (NAS distant qui
    sauvegarde vers le DS920, confirmé le 2026-12-28).
@@ -304,10 +304,12 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` supprimées le 2026-12-21.
   Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
 - **Copie hors site** (Hyper Backup du DS920, tâche `Backup_ChezMaman`) : vers le Synology de la mère de l’utilisateur
-  (`muspelm.diskstation.me`, à quelques km), chaque jour à **3 h** (heure locale, après les scripts de 2 h et 2 h 30) ;
+  (`muspelm.diskstation.me`, à quelques km), chaque jour à **3 h** (heure locale, après les scripts de 2 h et 2 h 30 ; était à 3 h 30 jusqu’au 2026-12-29) ;
   dossiers `Backups_Docker`, `Documents`, `Media` en partie (D&D, Livres, Musique, Souvenirs) ; `sources` exclu (téléchargements
   qBittorrent) : n’y rien mettre à garder. Contrôle d’intégrité actif (dernier : 2026-12-27). En sens inverse, ce NAS distant
-  sauvegarde vers le DS920 (port 6281). **À valider** : rotation des versions, chiffrement (clé dans KeePass), test de restauration.
+  sauvegarde vers le DS920 (port 6281). **Validé le 2026-12-29** : rotation 256 versions quotidiennes (≈ 8,5 mois, plus anciennes
+  d’abord) ; **non chiffrée** (gardé ainsi : NAS distant contrôlé par l’utilisateur ; le chiffrement exigerait une nouvelle tâche) ;
+  restauration de `docker/2026-12-24/npm_data.tgz` par l’explorateur de versions (*Copier vers*) : md5 identique, `gzip -t` OK.
 - **Heures** : diaspola est en **UTC** ; le crontab commence par `CRON_TZ=America/Toronto` (2026-12-29) pour que 2 h / 2 h 30
   restent avant Hyper Backup, été comme hiver. Avant, `0 3` / `30 3` tournaient en fait à 22 h / 22 h 30 (heure de l’Est).
 - Compléments à prévoir : sauvegarde des VMs dans ESXi, Portainer (*Settings → Backup*, fait le 2026-12-23) après chaque changement important.
