@@ -8,7 +8,7 @@
 # Installation sur diaspola (pas de git sur l'hôte) :
 #   curl -fsSL -o /usr/local/bin/backup-satisfactory.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-satisfactory.sh
 #   chmod +x /usr/local/bin/backup-satisfactory.sh
-# Cron : 0 3 * * * /usr/local/bin/backup-satisfactory.sh >> /var/log/backup-satisfactory.log 2>&1
+# Cron (heure de Toronto : ligne CRON_TZ=America/Toronto en tête de crontab, l’hôte est en UTC) : 0 2 * * * /usr/local/bin/backup-satisfactory.sh >> /var/log/backup-satisfactory.log 2>&1
 
 set -euo pipefail
 

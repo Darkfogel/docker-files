@@ -211,11 +211,11 @@ volume `portainer_data` de pogrom, dossier `compose/` vide) est un ancien serveu
 Taille d'un volume avant de décider, puis archive de sécurité :
 ```bash
 docker run --rm -v <volume>:/v:ro alpine du -sh /v
-scripts/volume-tar.sh export <volume> /var/lib/docker/volumes/DS920-Sources/_data/docker/archives/<volume>-AAAA-MM-JJ.tgz
+scripts/volume-tar.sh export <volume> /mnt/backups_docker/docker/archives/<volume>-AAAA-MM-JJ.tgz
 ```
 Sans le dépôt sur l'hôte (pas de git, pas de `tar` sur Photon OS), tout se fait dans un conteneur `alpine` :
 ```bash
-A=/var/lib/docker/volumes/DS920-Sources/_data/docker/archives; mkdir -p $A
+A=/mnt/backups_docker/docker/archives; mkdir -p $A
 docker run --rm -v <volume>:/v:ro -v $A:/o alpine tar czf /o/<nom>-AAAA-MM-JJ.tgz -C /v .
 # vérifier (intégrité + nombre de fichiers)
 docker run --rm -v $A:/o:ro alpine sh -c 'for f in /o/*.tgz; do gzip -t "$f" && echo "OK $f : $(tar tzf "$f" | wc -l) fichiers" || echo "ERREUR $f"; done'
@@ -229,8 +229,8 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 ### Ce qui est sauvegardé (décision du 2026-12-23)
 | Quoi | Comment | Où |
 |---|---|---|
-| Satisfactory (dossier `saved` de chaque volume) | `scripts/backup-satisfactory.sh` (installé dans `/usr/local/bin`), vers `satisfactory/<serveur>` du partage, cron `0 3 * * *`, miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
-| Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 3 * * *` : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_docker/docker/<AAAA-MM-JJ>/` |
+| Satisfactory (dossier `saved` de chaque volume) | `scripts/backup-satisfactory.sh` (installé dans `/usr/local/bin`), vers `satisfactory/<serveur>` du partage, cron `0 2 * * *` (Toronto), miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
+| Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 2 * * *` (Toronto) : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_docker/docker/<AAAA-MM-JJ>/` |
 
 Non sauvegardés : Audiobookshelf (ne fonctionne pas pour l’instant, 2026-12-24 : sauvegarde à décider quand il sera réparé ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
 de MongoDB incohérente : le `.unf` suffit), volumes de jeu hors Satisfactory (futurs serveurs : à décider à leur arrivée).
@@ -249,7 +249,7 @@ de `last-success` si un volume manque ; journal `/var/log/backup-volumes.log`.
 curl -fsSL -o /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
 chmod +x /usr/local/bin/backup-volumes.sh
 /usr/local/bin/backup-volumes.sh            # premier lancement à la main : lire chaque ligne
-(crontab -l; echo '30 3 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1') | crontab -
+(crontab -l; echo '30 2 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1') | crontab -   # précédé de CRON_TZ=America/Toronto
 ```
 
 ### Restauration (à tester une fois, puis après chaque changement du script)
