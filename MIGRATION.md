@@ -232,7 +232,7 @@ Supprimer (`docker volume rm <volume>`) seulement après avoir vérifié l'archi
 | Satisfactory (dossier `saved` de chaque volume) | `scripts/backup-satisfactory.sh` (installé dans `/usr/local/bin`), vers `satisfactory/<serveur>` du partage, cron `0 2 * * *` (Toronto), miroir `rsync -a --delete` (garde-fou `mountpoint` depuis le 2026-12-21) | `/mnt/backups_docker/<serveur>` |
 | Outils : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`, `unifi_backup` | `scripts/backup-volumes.sh`, cron `30 2 * * *` (Toronto) : un `.tgz` par volume et par jour, rétention 30 jours | `/mnt/backups_docker/docker/<AAAA-MM-JJ>/` |
 
-Non sauvegardés : Audiobookshelf (ne fonctionne pas pour l’instant, 2026-12-24 : sauvegarde à décider quand il sera réparé ; bibliothèque sur le NAS), `unifi_db` (copie à chaud
+Non sauvegardés : `unifi_db` (copie à chaud
 de MongoDB incohérente : le `.unf` suffit), volumes de jeu hors Satisfactory (futurs serveurs : à décider à leur arrivée).
 Défaut connu du miroir Satisfactory : une suppression ou une corruption sur le serveur est recopiée la nuit suivante.
 
@@ -304,7 +304,7 @@ Choix : **`main` pour toutes les stacks**, protégée (modifications par pull re
 vague validée** (`deploy-AAAA-MM-JJ`). Un serveur de jeu ne change donc que si tu cliques *Pull and redeploy* ;
 les tags servent à revenir en arrière, pas à déployer au quotidien.
 
-GitOps (*Automatic updates*) : activé seulement pour `porkbun-ddns` et `audiobookshelf-01`. Désactivé pour les jeux
+GitOps (*Automatic updates*) : activé seulement pour `porkbun-ddns` (`audiobookshelf-01` retiré le 2026-12-29). Désactivé pour les jeux
 (un redéploiement coupe les joueurs), Pi-hole (coupure DNS), NPM et UniFi (accès réseau).
 
 ### Étapes
@@ -370,7 +370,7 @@ automatique (porkbun, audiobookshelf) → tag si la vague est importante. Les PR
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | oui | **basculée sur `main` le 2026-12-21** |
 | minecraft-ben-01 | `Games/_archive/Minecraft-Ben/` | oui, `feature/infra-traefik-ddns` (`50372fd`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
 | subnautica-phil | `Games/_archive/Subnautica-Phil/` | oui, `feature/infra-traefik-ddns` (`4d07209`) | **retirée le 2026-12-19** : volumes archivés, stack supprimée ; volumes à supprimer au plus tôt le 2027-01-09 |
-| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (réseau `proxy` créé, mêmes volumes) |
+| audiobookshelf-01 | `Tools/_archive/audiobookshelf/docker-compose.yml` | oui | **retirée le 2026-12-29** (compose archivé, volumes gardés jusqu’au 2027-01-19) |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | oui | **basculée sur `main` le 2026-12-19** (nouvelle image, secrets via KeePass) |
 | pihole | `Tools/pihole/docker-compose.yml` | oui, `main` (2026-12-22) | fait : données copiées vers `pihole_etc` ; `feature/infra-traefik-ddns` supprimée (G6) |
 | nginx-proxy-manager | `Tools/nginx-proxy-manager/docker-compose.yml` | oui, `main` (diaspola, 2026-12-22) | fait (§5) ; stack de shangrila arrêtée |

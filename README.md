@@ -13,10 +13,9 @@ Tools/
   nginx-proxy-manager/   NPM (venant de shangrila)
   pihole/
   porkbun-ddns/          DDNS home.zetegenia.ca
-  audiobookshelf/
   qbittorrent-vpn/       Gluetun + qBittorrent
   unifi/                 contrôleur + MongoDB 3.6 (venant de pogrom)
-  _archive/              arch-qbittorrentvpn (ne pas déployer)
+  _archive/              arch-qbittorrentvpn, audiobookshelf (ne pas déployer)
 Games/
   Satisfactory/Servers-{Mario,Chef,Enfants,JC}/
   _archive/                   Barotrauma-Phil, Minecraft-Ben, Subnautica-Phil, ProjectZomboid, MineOS (ne pas déployer)
@@ -36,7 +35,6 @@ qu'aujourd'hui). Référence Git : `refs/heads/main`.
 | satisfactory-chef-01 | `Games/Satisfactory/Servers-Chef/server01-docker-compose.yml` | volumes existants | diaspola |
 | satisfactory-enfants-01 | `Games/Satisfactory/Servers-Enfants/servers-docker-compose.yml` | volumes existants | diaspola |
 | satisfactory-jc-01 | `Games/Satisfactory/Servers-JC/servers-docker-compose.yml` | volumes existants | diaspola |
-| audiobookshelf-01 | `Tools/audiobookshelf/docker-compose.yml` | volumes existants + NAS | diaspola |
 | porkbun-ddns | `Tools/porkbun-ddns/docker-compose.yml` | aucune | diaspola |
 | pihole | `Tools/pihole/docker-compose.yml` | `pihole_etc` | diaspola |
 | arch-qbittorrent | `Tools/qbittorrent-vpn/docker-compose.yml` | `qbittorrent_config`, `gluetun_data` + NAS | diaspola |
@@ -120,4 +118,4 @@ Règles :
 3. Compose path : la colonne « Compose path ».
 4. Environment variables : *Advanced mode*, coller l'attribut `Environment` de l'entrée KeePass de la stack
    (noms attendus : `.env.example` du dossier).
-5. *GitOps updates* : seulement pour `porkbun-ddns` et `audiobookshelf-01` (pas pour les jeux, Pi-hole, NPM, UniFi).
+5. *GitOps updates* : seulement pour `porkbun-ddns` (pas pour les jeux, Pi-hole, NPM, UniFi).
