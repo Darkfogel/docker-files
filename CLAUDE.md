@@ -190,7 +190,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
 3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup validée le 2026-12-29. **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
-3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé (NAS distant qui
+3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé, à fermer avec Tailscale (Projets futurs) (NAS distant qui
    sauvegarde vers le DS920, confirmé le 2026-12-28).
 4. **Mettre à jour shangrila et pogrom** seulement si elles restent en service avant leur retrait.
 5. **Ménage** : volumes orphelins (`azerothcore-wotlk-01_*`, `archqbittorrent-vpn*`, 12 volumes à hash sur diaspola (6 à l'audit),
@@ -252,7 +252,7 @@ Liste lue en lecture seule : `docker exec unifi-mongo-1 mongo --quiet unifi --ev
 | Nginx-Proxy-Manager | 80, 443 | .65 | seul accès web depuis Internet ; l’admin NPM (81) n’est pas redirigée |
 | Satisfactory-Ports | 7900-7960, 8900-8960 | .65 | jeu + messagerie de tous les serveurs (élargie le 2026-12-27 pour `satisfactory-1.2`, 7951/8951) |
 | Plex | 32400 | NAS .60 | gardée |
-| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (NAS distant sans IP fixe : pas de filtre possible dans l’USG ; pistes : pare-feu DSM limité au pays, ou Tailscale entre les deux NAS et fermer 6281) |
+| Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (NAS distant sans IP fixe : pas de filtre possible dans l’USG ; pare-feu DSM limité au Canada (fait le 2026-12-28) ; à terme Tailscale, voir Projets futurs) |
 
 Retirées le 2026-12-27 : 22, 873, 5000, 5001, 5005, 5006 vers le NAS (SSH, DSM et WebDAV exposés à Internet),
 Synology-Web (9080 → 80 du NAS, HTTP), Subnautica (11000/udp, jeu retiré), Tarkov (6969 → .171).
@@ -266,6 +266,15 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 - **Centraliser les domaines chez Porkbun** : `zenobia.ca` est chez whc.ca, `zetegenia.ca` chez Porkbun.
 - **Accès depuis Internet** : `home.zenobia.ca` (DDNS) + CNAME par service, NPM avec Access Lists ; pour UniFi et
   Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
+- **Tailscale entre les deux Synology** (proposé le 2026-12-29) : réseau privé WireGuard, adresses `100.x` fixes, aucun port
+  à ouvrir. But : fermer la redirection **6281** (NAS de la mère → DS920, Hyper Backup Vault, source `any` faute d’IP fixe)
+  et, en sens inverse, le port ouvert chez la mère pour `Backup_ChezMaman`. Étapes : compte Tailscale (2FA), paquet
+  Synology sur les deux NAS, *Disable key expiry* sur les deux, connexions **sortantes** activées sur le NAS de la mère
+  (par défaut le paquet Synology ne laisse pas les applis DSM joindre une adresse `100.x` : commande SSH de la doc
+  Tailscale pour Synology, à vérifier le moment venu), tâche Hyper Backup de la mère repointée vers l’adresse Tailscale du
+  DS920 (mêmes versions, test), puis retrait de la redirection 6281 et de la règle pare-feu DSM. Gratuit (forfait
+  personnel). Demande un accès admin au NAS de la mère (SSH). Suite possible : accès distant à Portainer/UniFi (projet
+  ci-dessus) avec Tailscale sur le téléphone et un *subnet router* pour 192.168.0.0/24.
 - **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01).
 - **Deuxième hôte Docker** (décision 1 révisée) : pogrom gardée ou remontée (Photon 5 neuve recommandée), même
   config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
