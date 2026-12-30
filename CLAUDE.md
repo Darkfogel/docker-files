@@ -8,9 +8,9 @@ Ne devine pas ce qui est marqué « non vérifié » : demande-le à l'utilisate
 
 | Au plus tôt | Action | Préalable |
 |---|---|---|
-| **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `DS920-Sources/docker/archives/` (`/var/lib/docker/volumes/DS920-Sources/_data/docker/archives`) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
-| **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `DS920-Sources/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
-| **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `DS920-Sources/docker/archives/` |
+| **2027-01-09** | Supprimer les volumes `minecraft-Ben-01`, `minecraft-ben-01`, `minecraft-01`, `subnautica-phil-config-01`, `subnautica-phil-gamefiles-01` (`docker volume rm`, un par un) | stacks minecraft-ben-01 et subnautica-phil **supprimées le 2026-12-19** (Portainer, volumes conservés ; anciens conteneurs `minecraft-01` et `minecraft-ben-01` supprimés) ; archives `.tgz` **faites et vérifiées le 2026-12-19** (gzip -t OK ; minecraft-ben-stack 747 fichiers, minecraft-ben-ancien 287, minecraft-01 498, subnautica-phil-config 31) dans `Backups_Docker/docker/archives/` (`/mnt/backups_docker/docker/archives`, déplacées depuis `sources` le 2026-12-29) (sauf gamefiles, non archivé : installation du jeu, confirmé inutile) |
+| **2027-01-10** | Supprimer les volumes `zomboid-01` et `zomboid_gamefiles` (`docker volume rm`, un par un) | Zomboid retiré le 2026-12-20 (décision de l'utilisateur ; conteneur `zomboid01`, lancé en `docker run`, **supprimé le 2026-12-20** sans `-v`, volumes vérifiés présents) ; archive `zomboid-01-2026-12-20.tgz` **faite et vérifiée le 2026-12-20** (gzip -t OK ; 54 Mo, 8969 entrées dont 8946 sous `Saves/`) dans `Backups_Docker/docker/archives/`, sans `Logs/` (14 Go de logs de la boucle) ; gamefiles non archivé (installation du jeu) |
+| **2027-01-11** | Supprimer le volume `mineos-01` (`docker volume rm`) puis le réseau macvlan `minecraft_default` (`docker network rm`) | MineOS retiré le 2026-12-21 (décision de l'utilisateur ; conteneur `Mineos-01`, lancé en `docker run`, **supprimé le 2026-12-21** sans `-v`, volume et réseau vérifiés présents) ; archive `mineos-01-2026-12-21.tgz` **faite et vérifiée le 2026-12-21** (gzip -t OK ; 605 Mo, volume de 671 Mo, mondes MinecraftBen2024 et ServerBen2024) dans `Backups_Docker/docker/archives/` |
 | **2027-01-11** | Supprimer l'ancien dossier `/data/compose/87` (ancienne stack arch-qbittorrent, éditeur web) | stack recréée depuis Git le 2026-12-21, config copiée dans `qbittorrent_config` (56 Mo des deux côtés) ; vérifier d'abord que qBittorrent tourne bien depuis le volume (`docker inspect arch-qbittorrent`, montages) |
 | **2027-01-12** | Supprimer l'ancien dossier `/data/compose/60/Tools/pihole/etc-pihole` (ancienne stack pihole, montage relatif) | pihole basculée sur `main` le 2026-12-22, données copiées dans `pihole_etc` (137 Mo / 136 Mo) ; vérifier d'abord que pihole monte bien `pihole_etc` (`docker inspect pihole`, montages) |
 | **2027-01-12** | Sur shangrila : supprimer la stack `nginx-proxy-manager` (Portainer, sans les volumes) et `/data/compose/68`, puis éteindre la VM (garder un snapshot) | NPM migré sur diaspola le 2026-12-22 (volumes `npm_data` 7,0 Mo, `npm_letsencrypt` 196 Ko), redirections 80/443 du routeur vers .65, stack de shangrila arrêtée ; certificat `*.home.zetegenia.ca` **renouvelé par le NPM de diaspola le 2026-12-23** (valable jusqu'au 2027-03-23, vérifié), test depuis Internet (4G) fait le 2026-12-23 |
@@ -180,7 +180,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23 (Audiobookshelf : bu
 1. **Inventaire Portainer** (MIGRATION.md §11 G0) : branche et chemin suivis par chaque stack, GitOps, variables.
 2. **Variables d'environnement** : faites (qbittorrent-vpn et pihole, images épinglées, le 2026-12-21/22 ; unifi le
    2026-12-22). Images de toutes les stacks épinglées par digest le 2026-12-23 (Satisfactory, audiobookshelf, porkbun-ddns).
-3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; reste la copie hors NAS et Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
+3. **Sauvegardes avant tout** (voir `MIGRATION.md` §9) : **en place le 2026-12-24** (`backup-volumes.sh`, cron, restauration testée) ; copie hors site par Hyper Backup en place (à valider : rotation, chiffrement, restauration) ; reste Audiobookshelf (quand il sera réparé). **Migration terminée le 2026-12-23** : Pi-hole
    et qBittorrent (volumes nommés), UniFi, NPM (2026-12-22), Portainer unique (2026-12-23, MIGRATION.md §7).
 3b. **Redirections de ports du routeur** : revues le 2026-12-27 (voir « Redirections de ports »). 6281 gardé (NAS distant qui
    sauvegarde vers le DS920, confirmé le 2026-12-28).
@@ -282,10 +282,10 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
 
 ## Sauvegardes (point sensible)
 
-- **Satisfactory** : `scripts/backup-satisfactory.sh` (dans le dépôt depuis le 2026-12-28, installé dans `/usr/local/bin`), cron `0 3 * * *`, miroir `rsync -a --delete` de
+- **Satisfactory** : `scripts/backup-satisfactory.sh` (dans le dépôt depuis le 2026-12-28, installé dans `/usr/local/bin`), cron `0 2 * * *` (heure de Toronto, `CRON_TZ`), miroir `rsync -a --delete` de
   `/var/lib/docker/volumes/satisfactory-*/_data/saved` vers `/mnt/backups_docker/satisfactory/<serveur>`. Défaut : le
   `--delete` propage aussi une suppression ou une corruption. Gardé tel quel (décision du 2026-12-23).
-- **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 3 * * *`,
+- **Outils** (décision du 2026-12-23) : `scripts/backup-volumes.sh` (installé dans `/usr/local/bin`, cron `30 2 * * *` (heure de Toronto),
   journal `/var/log/backup-volumes.log`) : un `.tgz` par volume et par jour dans `/mnt/backups_docker/docker/<date>/`,
   rétention 30 jours, archive faite dans un conteneur `alpine` (propriétaires conservés ; l'hôte n'a pas tar).
   Volumes : `pihole_etc`, `qbittorrent_config`, `gluetun_data`, `npm_data`, `npm_letsencrypt`, `portainer_data`,
@@ -303,8 +303,14 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   lancée à la main : les 10 serveurs identiques volume/NAS. Les volumes sont la référence (décision de l'utilisateur) : copies
   locales `/mnt/backups-satisfactory` (ancienne copie manuelle) et `/mnt/backups_satisfactory.local-2026-12` supprimées le 2026-12-21.
   Les serveurs `robtme` (Mario) ont bien un dossier `saved/server`.
-- Compléments à prévoir : copie hors NAS (restic, Hyper Backup vers disque externe ou cloud) pour mondes de jeu et UniFi,
-  sauvegarde des VMs dans ESXi, Portainer (*Settings → Backup*, fait le 2026-12-23) après chaque changement important.
+- **Copie hors site** (Hyper Backup du DS920, tâche `Backup_ChezMaman`) : vers le Synology de la mère de l’utilisateur
+  (`muspelm.diskstation.me`, à quelques km), chaque jour à **3 h** (heure locale, après les scripts de 2 h et 2 h 30) ;
+  dossiers `Backups_Docker`, `Documents`, `Media` en partie (D&D, Livres, Musique, Souvenirs) ; `sources` exclu (téléchargements
+  qBittorrent) : n’y rien mettre à garder. Contrôle d’intégrité actif (dernier : 2026-12-27). En sens inverse, ce NAS distant
+  sauvegarde vers le DS920 (port 6281). **À valider** : rotation des versions, chiffrement (clé dans KeePass), test de restauration.
+- **Heures** : diaspola est en **UTC** ; le crontab commence par `CRON_TZ=America/Toronto` (2026-12-29) pour que 2 h / 2 h 30
+  restent avant Hyper Backup, été comme hiver. Avant, `0 3` / `30 3` tournaient en fait à 22 h / 22 h 30 (heure de l’Est).
+- Compléments à prévoir : sauvegarde des VMs dans ESXi, Portainer (*Settings → Backup*, fait le 2026-12-23) après chaque changement important.
 - Reconstruction à zéro : les volumes `external` doivent exister avant le déploiement. Les volumes CIFS `DS920-*`
   (identifiants hors Git) et le réseau macvlan sont à recréer à la main.
 

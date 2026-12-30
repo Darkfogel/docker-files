@@ -7,7 +7,7 @@
 # Installation sur diaspola (pas de git sur l'hôte) :
 #   curl -fsSL -o /usr/local/bin/backup-volumes.sh https://raw.githubusercontent.com/Darkfogel/docker-files/main/scripts/backup-volumes.sh
 #   chmod +x /usr/local/bin/backup-volumes.sh
-# Cron : 30 3 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1
+# Cron (heure de Toronto : ligne CRON_TZ=America/Toronto en tête de crontab, l’hôte est en UTC) : 30 2 * * * /usr/local/bin/backup-volumes.sh >> /var/log/backup-volumes.log 2>&1
 #
 # Restauration d'un volume (conteneur arrêté) :
 #   docker run --rm -v <volume>:/v -v <dossier du jour>:/b:ro alpine sh -c 'tar xzf /b/<volume>.tgz -C /v'
