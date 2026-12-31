@@ -12,7 +12,7 @@ Cible : tout regrouper sur **diaspola** (jeux, téléchargements, Pi-hole, Nginx
 Tools/
   nginx-proxy-manager/   NPM (venant de shangrila)
   pihole/
-  porkbun-ddns/          DDNS home.zetegenia.ca
+  porkbun-ddns/          DDNS home.zenobia.ca
   qbittorrent-vpn/       Gluetun + qBittorrent
   unifi/                 contrôleur + MongoDB 3.6 (venant de pogrom)
   _archive/              arch-qbittorrentvpn, audiobookshelf (ne pas déployer)
@@ -106,8 +106,8 @@ Règles :
 - **La sauvegarde Portainer contient les secrets en clair** : la stocker comme une donnée sensible (MIGRATION.md §9).
 - **Copie du coffre `.kdbx`** hors de diaspola et hors du NAS.
 - **Rotation** : en cas de doute (clé copiée en clair, collée dans un log…), régénérer chez le fournisseur, mettre à
-  jour KeePass puis Portainer, *Pull and redeploy*. Limiter les droits des clés (Porkbun : accès API activé pour
-  `zetegenia.ca` seulement).
+  jour KeePass puis Portainer, *Pull and redeploy*. Limiter les droits des clés (Porkbun : une clé par usage,
+  « porkbun-ddns » et « NPM »).
 - Pas de Docker `secrets:` sans Swarm (simple fichier en clair sur l'hôte). Piste future si besoin : SOPS + age
   (secrets chiffrés dans Git).
 

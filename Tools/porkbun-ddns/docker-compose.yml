@@ -9,8 +9,8 @@ services:
       TZ: ${TZ:-America/Toronto}
       APIKEY: ${APIKEY:?APIKEY manquante (variable Portainer)}
       SECRETAPIKEY: ${SECRETAPIKEY:?SECRETAPIKEY manquante (variable Portainer)}
-      DOMAIN: "zetegenia.ca"   # domaine Porkbun
-      SUBDOMAINS: "home"       # sous-domaines, séparés par des virgules
+      DOMAIN: "zenobia.ca"     # domaine Porkbun ; home.zetegenia.ca abandonné le 2026-12-31 (enregistrement figé, à supprimer chez Porkbun)
+      SUBDOMAINS: "home"       # sous-domaines, séparés par des virgules ; l'enregistrement est créé s'il n'existe pas
       # PUBLIC_IPS: "1.2.3.4,2001:043e::1"   # si IP statiques
       # SLEEP: "300"                         # secondes entre deux mises à jour
       # IPV4: "TRUE"
