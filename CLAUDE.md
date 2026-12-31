@@ -177,9 +177,14 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
   conteneur tourne encore pendant le téléchargement de l’image).
 - **NPM ne recharge pas nginx après un renouvellement automatique** (constaté le 2026-12-23, NPM 2.13.5) : certbot
   réussit (« all renewals succeeded », nouveau `certN.pem` dans `npm_letsencrypt`), mais nginx sert l'ancien certificat
-  jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochain vers le 2027-02-21) :
+  jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochains vers le 2027-02-21 pour `*.home` et le 2027-03-01 pour `*.int`) :
   `docker exec nginx-proxy-manager-app-1 nginx -s reload` (ou *Save* sur une fiche Proxy Host), puis contrôle
   `echo | openssl s_client -connect 192.168.0.65:443 -servername unifi.home.zetegenia.ca | openssl x509 -noout -dates`.
+  **Deux certificats génériques** : `*.home.zetegenia.ca` (`npm-1`, expire le 2027-03-23) et `*.int.zenobia.ca` (`npm-2`, émis le
+  2026-12-31, expire le 2027-03-31) ; tous deux en DNS-01 Porkbun (clé API « NPM » pour `*.int` ; `*.home` encore sur l’ancienne
+  clé, à recréer avec la clé « NPM » : nouveau certificat, puis chaque Proxy Host basculé, puis suppression de l’ancien).
+  L’émission prend environ 10 min (propagation Porkbun) et certbot n’accepte **qu’une demande à la fois** (« Another
+  instance of Certbot is already running » : attendre, ne pas relancer).
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
   si les agents Portainer 2.33.2 sont concernés. Mettre à jour serveur et agents ensemble.
 
@@ -201,7 +206,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 
 | Fichier | Point |
 |---|---|
-| `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
+| `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; **hôtes `.int`** (2026-12-31, certificat `*.int.zenobia.ca`, Access List « Deny Internet », Block Common Exploits, Websockets, sans cache) : `portainer.int` → `https://192.168.0.65:9443`, `unifi.int` → `https://unifi-controller-1:8443`, `pihole.int` → `https://pihole:443` (**interface sous `/admin/`**, la racine répond 404 ; redirection possible dans *Advanced* : `location = / { return 301 /admin/; }`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; **enregistrements DNS locaux dans le compose** depuis le 2026-12-31 (`FTLCONF_dns_hosts`, `FTLCONF_misc_dnsmasq_lines` : non modifiables dans l’interface, ajout ou retrait par PR ; Pi-hole 2026.12 refuse `misc.dnsmasq_lines` par l’interface) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
@@ -302,6 +307,9 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   nouveaux volumes vides (anciens supprimés après le 2027-01-19), Proxy Host NPM à recréer ; décider alors de sa sauvegarde.
 - **ESXi 7.0 → 8.0** (fin de support depuis oct. 2025).
 - **Routeur** : l'USG-Pro-4 est en fin de vie (remplacement éventuel par une passerelle UniFi récente).
+- **Traefik à la place de NPM** (révision possible de la décision 7, intérêt de l'utilisateur le 2026-12-31) : règles en
+  étiquettes Docker dans chaque compose, certificats par l'API Porkbun, tout dans Git et déployé par le polling Portainer ;
+  plus aucun Proxy Host à créer à la main. NPM n'a pas de configuration versionnable (base SQLite, interface ou API).
 - **Streams NPM** (TCP/UDP) : essais non fonctionnels, conservés tels quels dans `npm_data` (`7901` →
   `satisfactory-mario-01:7921`, nom de conteneur irrésoluble depuis un autre hôte ; `8085` → `192.168.0.169:8085`).
   Le compose ne publie pas leurs ports : sans effet. À revoir (port à publier, conflit avec les ports des jeux) ou
