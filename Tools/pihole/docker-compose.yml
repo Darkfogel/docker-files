@@ -24,6 +24,14 @@ services:
       # Sans cette variable, le mot de passe existant stocké dans pihole_etc est conservé.
       # FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
       # Variables de la stack précédente reprises (TZ, listeningMode) : vérifié le 2026-12-22.
+      # Enregistrements DNS locaux, versionnés ici (2026-12-31). Une variable FTLCONF_ rend le réglage
+      # non modifiable dans l'interface web : tout ajout ou retrait passe par une PR. Valeurs séparées par « ; ».
+      #   - dnsmasq_lines : Pi-hole 2026.12 ne permet plus de le modifier par l'interface (correctif de sécurité) ;
+      #     chaque domaine entier vers NPM (192.168.0.65).
+      #   - dns_hosts : unifi.int.zenobia.ca = Inform Host des équipements UniFi, NE PAS RETIRER
+      #     (supprimé par erreur le 2026-12-22 : USG hors ligne le 2026-12-27).
+      FTLCONF_misc_dnsmasq_lines: "address=/home.zetegenia.ca/192.168.0.65;address=/int.zenobia.ca/192.168.0.65"
+      FTLCONF_dns_hosts: "192.168.0.65 unifi.int.zenobia.ca;192.168.0.169 loktar.home.zetegenia.ca"
     volumes:
       - pihole_etc:/etc/pihole
     cap_add:
