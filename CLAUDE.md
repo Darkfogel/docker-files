@@ -307,8 +307,9 @@ List si besoin ; administration à distance par VPN (voir Projets futurs).
   de films et séries par les utilisateurs ; fusionné avec Overseerr sous le nom Seerr, à vérifier au moment de le faire).
   À prévoir : Prowlarr (indexeurs, partagés par Sonarr et Radarr) ; qBittorrent existe déjà (derrière Gluetun) ; chemins
   communs téléchargements/bibliothèque pour les liens physiques (`DS920-Sources` → `DS920-Media`, à revoir : deux partages
-  CIFS distincts empêchent les liens physiques, donc copie) ; **NAS à 91 %** ; Jellyfin à côté de Plex (NAS, 32400) ou à sa
-  place : à décider ; hôtes NPM `.int` + « Deny Internet » ; accès externe éventuel par `home.zenobia.ca` ou Tailscale.
+  CIFS distincts empêchent les liens physiques, donc copie) ; **NAS à 91 %** ; **Jellyfin en essai à côté de Plex**
+  (décision du 2026-12-31 : Plex reste en place, Jellyfin lit la même bibliothèque `DS920-Media`, remplacement éventuel
+  décidé après l'essai) ; hôtes NPM `.int` + « Deny Internet » ; accès externe éventuel par `home.zenobia.ca` ou Tailscale.
 - **Stack Home Assistant** (demandée le 2026-12-31) : image `ghcr.io/home-assistant/home-assistant` (installation
   *Container* : pas d'add-ons, HACS installable à la main), `network_mode: host` (découverte des appareils), volume
   `homeassistant_config`, hôte NPM `.int` avec Websockets (`trusted_proxies` à régler). Intégrations voulues (à vérifier
