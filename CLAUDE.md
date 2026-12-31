@@ -303,6 +303,22 @@ List si besoin ; administration à distance par VPN (voir Projets futurs).
   des clients). Deux pistes : serveur Windows décrit dans Git, ou nouvel essai
   Docker (AzerothCore ; volumes orphelins `azerothcore-wotlk-01_*` sur diaspola = ancien essai, à examiner avant le ménage).
   Le stream NPM `8085 → 192.168.0.169:8085` (voir Streams NPM) venait sans doute de là.
+- **Stack multimédia** (demandée le 2026-12-31) : Sonarr (séries), Radarr (films), Jellyfin (lecture), Jellyseerr (demandes
+  de films et séries par les utilisateurs ; fusionné avec Overseerr sous le nom Seerr, à vérifier au moment de le faire).
+  À prévoir : Prowlarr (indexeurs, partagés par Sonarr et Radarr) ; qBittorrent existe déjà (derrière Gluetun) ; chemins
+  communs téléchargements/bibliothèque pour les liens physiques (`DS920-Sources` → `DS920-Media`, à revoir : deux partages
+  CIFS distincts empêchent les liens physiques, donc copie) ; **NAS à 91 %** ; Jellyfin à côté de Plex (NAS, 32400) ou à sa
+  place : à décider ; hôtes NPM `.int` + « Deny Internet » ; accès externe éventuel par `home.zenobia.ca` ou Tailscale.
+- **Stack Home Assistant** (demandée le 2026-12-31) : image `ghcr.io/home-assistant/home-assistant` (installation
+  *Container* : pas d'add-ons, HACS installable à la main), `network_mode: host` (découverte des appareils), volume
+  `homeassistant_config`, hôte NPM `.int` avec Websockets (`trusted_proxies` à régler). Intégrations voulues (à vérifier
+  au moment de le faire) :
+  - **Google Home** : intégration Google Assistant manuelle (projet Google Cloud) **ou** Nabu Casa (payant) ; la version
+    manuelle exige que Google joigne HA en HTTPS depuis Internet : rouvrir 443 vers NPM pour un nom `home.zenobia.ca`
+    (règle des redirections), ou Nabu Casa sans port ouvert ;
+  - **Sinopé** : intégration communautaire Neviweb (HACS) par le nuage Sinopé, ou en local (Zigbee, clé USB à passer à la VM) ;
+  - **Hilo** (Hydro-Québec) : intégration communautaire (HACS) ;
+  - **Hyundai** : intégration communautaire Kia/Hyundai (Bluelink, région Canada) par HACS.
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **Audiobookshelf** : retiré le 2026-12-29 (peu utilisé, hors service depuis le 2026-12-24, cause non diagnostiquée). Pour le
   remonter : `Tools/_archive/audiobookshelf/docker-compose.yml` (image `:edge` du 2026-12-19, bibliothèque sur `DS920-Media`),
