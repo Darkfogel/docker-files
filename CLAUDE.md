@@ -202,7 +202,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 | Fichier | Point |
 |---|---|
 | `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
-| `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; enregistrements locaux `*.int.zenobia.ca` dans sa config |
+| `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; **enregistrements DNS locaux dans le compose** depuis le 2026-12-31 (`FTLCONF_dns_hosts`, `FTLCONF_misc_dnsmasq_lines` : non modifiables dans l’interface, ajout ou retrait par PR ; Pi-hole 2026.12 refuse `misc.dnsmasq_lines` par l’interface) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
 | Tous | images en `nom:version@sha256:…` (jamais de digest seul : Renovate le lit comme `latest`) ; **Renovate actif** depuis le 2026-12-23 (Mend, *Silent mode* désactivé ; Dependency Dashboard = issue #28) : jeux et UniFi en approbation manuelle, Mongo limité à 3.6, UniFi plafonné à 10.6, PR le lundi avant 6 h, aucune fusion automatique ; **toute PR fusionnée est déployée par le polling Portainer (≤ 5 min)** ; dans le Dashboard, les cases ne suivent pas l’ordre attendu : lire le libellé avant de cocher (PR UniFi v10 créée par erreur le 2026-12-29, fermée) ; première vague appliquée le 2026-12-29 (NPM 2.17.1, Pi-hole 2026.12.0, Portainer 2.45.6, gluetun, bash, porkbun, Satisfactory v1.10.0 partout) |
@@ -229,8 +229,12 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
   appliquer à la main en SSH (`configure` / `set service dns forwarding options …` / `commit`, sans `save`).
   Ancien contrôleur sur pogrom : stack `unifi_controller_stack` (`/data/compose/11`) **arrêtée** le 2026-12-22, volumes
   `unifi_controller_stack_*` conservés (retour arrière : Pi-hole → .64 et redémarrer la stack).
+- **Règle DNS local** (2026-12-31) : enregistrements dans le compose Pi-hole, modifiés par PR. Service web derrière NPM :
+  aucun enregistrement (`*.int.zenobia.ca` et `*.home.zetegenia.ca` → NPM), seulement un Proxy Host avec l'Access List
+  « Deny Internet ». Machine ou service joint directement (jeu, SSH, NAS, hôte) : un enregistrement `nom.int.zenobia.ca` →
+  IP par machine dans `FTLCONF_dns_hosts` ; un enregistrement précis l'emporte sur la ligne générique.
 - **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Zone locale
-  `int.zenobia.ca` dans Pi-hole (*Settings → Local DNS Records*), l'USG lui transmet seulement ce domaine
+  `int.zenobia.ca` dans Pi-hole (variables `FTLCONF_` du compose depuis le 2026-12-31, tout `*.int.zenobia.ca` → .65 = NPM), l’USG lui transmet seulement ce domaine
   (`server=/int.zenobia.ca/192.168.0.65`, `config.gateway.json`). Si Pi-hole tombe, seuls les noms `int.` cessent de
   répondre (dont l'inform UniFi : les équipements continuent de fonctionner).
   **`home.zetegenia.ca` et tous ses sous-domaines → 192.168.0.65** (NPM) par une seule ligne Pi-hole
@@ -288,6 +292,10 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   URL de chaque stack Portainer (GitHub redirige l'ancien nom, mais plus si un dépôt est recréé sous ce nom), URL curl
   des scripts (en-têtes, MIGRATION.md §9), commande G2 (MIGRATION.md §11), doc ; Renovate suit seul. Le dossier local
   peut garder son nom (la mémoire de Claude Code est rangée selon son chemin).
+- **WoW As Code** (proposé le 2026-12-31) : serveur World of Warcraft `loktar` (192.168.0.169, machine existante, éteinte ;
+  nom local `loktar.home.zetegenia.ca` dans Pi-hole, gardé). Deux pistes : serveur Windows décrit dans Git, ou nouvel essai
+  Docker (AzerothCore ; volumes orphelins `azerothcore-wotlk-01_*` sur diaspola = ancien essai, à examiner avant le ménage).
+  Le stream NPM `8085 → 192.168.0.169:8085` (voir Streams NPM) venait sans doute de là.
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **Audiobookshelf** : retiré le 2026-12-29 (peu utilisé, hors service depuis le 2026-12-24, cause non diagnostiquée). Pour le
   remonter : `Tools/_archive/audiobookshelf/docker-compose.yml` (image `:edge` du 2026-12-19, bibliothèque sur `DS920-Media`),
