@@ -177,12 +177,11 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
   conteneur tourne encore pendant le téléchargement de l’image).
 - **NPM ne recharge pas nginx après un renouvellement automatique** (constaté le 2026-12-23, NPM 2.13.5) : certbot
   réussit (« all renewals succeeded », nouveau `certN.pem` dans `npm_letsencrypt`), mais nginx sert l'ancien certificat
-  jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochains vers le 2027-02-21 pour `*.home` et le 2027-03-01 pour `*.int`) :
+  jusqu'au rechargement. Après chaque renouvellement (tous les 60 jours environ ; prochain vers le 2027-03-01) :
   `docker exec nginx-proxy-manager-app-1 nginx -s reload` (ou *Save* sur une fiche Proxy Host), puis contrôle
-  `echo | openssl s_client -connect 192.168.0.65:443 -servername unifi.home.zetegenia.ca | openssl x509 -noout -dates`.
-  **Deux certificats génériques** : `*.home.zetegenia.ca` (`npm-1`, expire le 2027-03-23) et `*.int.zenobia.ca` (`npm-2`, émis le
-  2026-12-31, expire le 2027-03-31) ; tous deux en DNS-01 Porkbun (clé API « NPM » pour `*.int` ; `*.home` encore sur l’ancienne
-  clé, à recréer avec la clé « NPM » : nouveau certificat, puis chaque Proxy Host basculé, puis suppression de l’ancien).
+  `echo | openssl s_client -connect 192.168.0.65:443 -servername unifi.int.zenobia.ca | openssl x509 -noout -dates`.
+  **Un seul certificat générique** : `*.int.zenobia.ca` (`npm-2`, émis le 2026-12-31, expire le 2027-03-31), DNS-01 Porkbun,
+  clé API « NPM ». Les certificats `*.home.zetegenia.ca` (ancien `npm-1` et son remplaçant) ont été supprimés le 2026-12-31.
   L’émission prend environ 10 min (propagation Porkbun) et certbot n’accepte **qu’une demande à la fois** (« Another
   instance of Certbot is already running » : attendre, ne pas relancer).
 - Docker 29 a relevé la version minimale d'API (1.44), puis une version 29.x l'a rabaissée à 1.40. **Non vérifié** :
@@ -206,7 +205,7 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 
 | Fichier | Point |
 |---|---|
-| `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; **hôtes `.int`** (2026-12-31, certificat `*.int.zenobia.ca`, Access List « Deny Internet », Block Common Exploits, Websockets, sans cache) : `portainer.int` → `https://192.168.0.65:9443`, `unifi.int` → `https://unifi-controller-1:8443`, `pihole.int` → `https://pihole:443` (**interface sous `/admin/`**, la racine répond 404 ; redirection possible dans *Advanced* : `location = / { return 301 /admin/; }`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
+| `Tools/nginx-proxy-manager` | sur diaspola depuis le 2026-12-22 (volumes `npm_data`/`npm_letsencrypt`) ; **hôtes `.int`** (2026-12-31, certificat `*.int.zenobia.ca`, Access List « Deny Internet », Block Common Exploits, Websockets, sans cache) : `portainer.int` → `https://192.168.0.65:9443`, `unifi.int` → `https://unifi-controller-1:8443`, `pihole.int` → `https://pihole:443` (**interface sous `/admin/`**, la racine répond 404 ; redirection possible dans *Advanced* : `location = / { return 301 /admin/; }`), `qbittorrent.int` → `192.168.0.65:8081`, `plex.int` → `192.168.0.60:32400`, `esx01.int` → `192.168.0.22:443`, `ds920-01.int` → `192.168.0.60:5001` ; **plus aucun hôte `home.zetegenia.ca`** (supprimés le 2026-12-31 ; `plex.home` n'avait pas d'Access List : il était public) ; contrôle : `docker exec nginx-proxy-manager-app-1 sh -c 'for f in /data/nginx/proxy_host/*.conf; do echo "== $f"; grep -E "server_name|ssl_certificate |allow|deny" $f \| sort -u; done'` (chaque hôte : `npm-2`, `allow 192.168.0.0/24`, `deny all`) ; services du réseau `proxy` visés par nom de conteneur (voir Leçons) ; le `secrets.env` local (ignoré par Git) contient des variables MySQL inutilisées (NPM est en SQLite) |
 | `Tools/pihole` | volume `pihole_etc` (fait le 2026-12-22) ; mot de passe web conservé dans `pihole_etc` (`PIHOLE_PASSWORD` commenté) ; **enregistrements DNS locaux dans le compose** depuis le 2026-12-31 (`FTLCONF_dns_hosts`, `FTLCONF_misc_dnsmasq_lines` : non modifiables dans l’interface, ajout ou retrait par PR ; Pi-hole 2026.12 refuse `misc.dnsmasq_lines` par l’interface) |
 | `Tools/porkbun-ddns` | `APIKEY` / `SECRETAPIKEY` obligatoires dans Portainer (le déploiement échoue sans elles) |
 | `Games/Satisfactory/Servers-Chef` | `satisfactory-1.2` (port 7951) : variables confirmées par `docker inspect`, **`STEAMBETA=true`** (branche expérimentale) ; recréé depuis `main` le 2026-12-20 (fait) |
@@ -217,12 +216,12 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 
 - **`porkbun-ddns` en boucle de redémarrage** : logs du 2026-12-19 = « Temporary failure in name resolution »,
   causé par `systemd-resolved` désactivé (voir Leçons). Corrigé côté hôte. **Résolu** : stack basculée sur `main`
-  le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour.
+  le 2026-12-19 avec la nouvelle image ; enregistrement A de home.zetegenia.ca à jour (DDNS passé à `home.zenobia.ca` le 2026-12-31).
   `APIKEY` / `SECRETAPIKEY` en variables Portainer (source : KeePass).
 - **UniFi : migré sur diaspola le 2026-12-22** (stack `unifi`, Repository `refs/heads/main`, volumes `unifi_*`,
   sauvegarde `.unf` restaurée). Contrôleur **9.5.21** : `jacobalberty/unifi@sha256:e21d932b…` (ex-`:latest` du
   2025-10-14), Mongo `mongo:3.6@sha256:146c1fd9…` (3.6.23) : ne pas changer pendant la migration.
-  **Inform Host Override = `unifi.int.zenobia.ca`** (enregistrement local Pi-hole → **192.168.0.65**, **seul enregistrement `int.` de Pi-hole** avec `loktar.home.zetegenia.ca` → .169 ; supprimé par erreur le 2026-12-22 avec les anciens noms en .66, USG « offline » le 2026-12-27, recréé le même jour : ne pas le retirer en faisant le ménage ; contrôle `docker exec pihole pihole-FTL --config dns.hosts`) : déplacer le
+  **Inform Host Override = `unifi.int.zenobia.ca`** (enregistrement local Pi-hole → **192.168.0.65**, **seul enregistrement `int.` de Pi-hole** avec `loktar.int.zenobia.ca` → .169 ; supprimé par erreur le 2026-12-22 avec les anciens noms en .66, USG « offline » le 2026-12-27, recréé le même jour : ne pas le retirer en faisant le ménage ; contrôle `docker exec pihole pihole-FTL --config dns.hosts`) : déplacer le
   contrôleur = changer cet enregistrement, rien sur les équipements. Après changement, l'USG peut garder une réponse
   vide en cache : `clear dns forwarding cache` (SSH sur l'USG). Équipements (tous en DHCP, DNS = USG) : USG-Pro-4
   (192.168.0.1, résolveur `127.0.0.1` = son dnsmasq), USW 16 PoE, Nano HD. Secours si un équipement perd le contrôleur :
@@ -235,18 +234,17 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
   Ancien contrôleur sur pogrom : stack `unifi_controller_stack` (`/data/compose/11`) **arrêtée** le 2026-12-22, volumes
   `unifi_controller_stack_*` conservés (retour arrière : Pi-hole → .64 et redémarrer la stack).
 - **Règle DNS local** (2026-12-31) : enregistrements dans le compose Pi-hole, modifiés par PR. Service web derrière NPM :
-  aucun enregistrement (`*.int.zenobia.ca` et `*.home.zetegenia.ca` → NPM), seulement un Proxy Host avec l'Access List
+  aucun enregistrement (`*.int.zenobia.ca` → NPM), seulement un Proxy Host avec l'Access List
   « Deny Internet ». Machine ou service joint directement (jeu, SSH, NAS, hôte) : un enregistrement `nom.int.zenobia.ca` →
   IP par machine dans `FTLCONF_dns_hosts` ; un enregistrement précis l'emporte sur la ligne générique.
 - **Pi-hole** : ne sert **pas** de DNS au réseau (DHCP = USG, « Auto ») ; seul le poste Windows l'utilise. Zone locale
   `int.zenobia.ca` dans Pi-hole (variables `FTLCONF_` du compose depuis le 2026-12-31, tout `*.int.zenobia.ca` → .65 = NPM), l’USG lui transmet seulement ce domaine
   (`server=/int.zenobia.ca/192.168.0.65`, `config.gateway.json`). Si Pi-hole tombe, seuls les noms `int.` cessent de
   répondre (dont l'inform UniFi : les équipements continuent de fonctionner).
-  **`home.zetegenia.ca` et tous ses sous-domaines → 192.168.0.65** (NPM) par une seule ligne Pi-hole
-  (`misc.dnsmasq_lines` : `address=/home.zetegenia.ca/192.168.0.65`, 2026-12-22) ; un *Local DNS Record* précis
-  l'emporte sur cette ligne (pour viser une autre IP). L'USG transmet aussi ce domaine à Pi-hole
-  (`server=/home.zetegenia.ca/192.168.0.65`) : tout le LAN joint NPM sans passer par l'adresse publique (l'USG ne fait
-  pas de *hairpin NAT* : depuis le LAN, l'adresse publique donne un délai dépassé). Poste Windows : DNS 192.168.0.65
+  **`home.zetegenia.ca` retiré le 2026-12-31** (lignes Pi-hole et USG, hôtes NPM, certificat) : domaine gardé chez Porkbun,
+  inutilisé dans le homelab. Un futur nom public (`home.zenobia.ca`) ne sera pas joignable depuis le LAN par l'adresse
+  publique (l'USG ne fait pas de *hairpin NAT* : délai dépassé) : il faudra alors une ligne Pi-hole et une ligne USG,
+  comme pour `int.`. Poste Windows : DNS 192.168.0.65
   puis 192.168.0.1 (pas 1.1.1.1 : Chrome, DNS sécurisé « par défaut de l'OS », passe alors par Cloudflare en DoH et
   contourne Pi-hole).
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
@@ -258,7 +256,7 @@ Liste lue en lecture seule : `docker exec unifi-mongo-1 mongo --quiet unifi --ev
 
 | Nom | Ports (tcp+udp) | Cible | Note |
 |---|---|---|---|
-| Nginx-Proxy-Manager | 80, 443 | .65 | seul accès web depuis Internet ; l’admin NPM (81) n’est pas redirigée |
+| Nginx-Proxy-Manager | 80, 443 | .65 | **à retirer** (2026-12-31 : plus aucun service web publié ; certificats en DNS-01, sans port 80) ; à rouvrir pour un futur service public |
 | Satisfactory-Ports | 7900-7960, 8900-8960 | .65 | jeu + messagerie de tous les serveurs (élargie le 2026-12-27 pour `satisfactory-1.2`, 7951/8951) |
 | Plex | 32400 | NAS .60 | gardée |
 | Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (NAS distant sans IP fixe : pas de filtre possible dans l’USG ; pare-feu DSM limité au Canada (fait le 2026-12-28) ; à terme Tailscale, voir Projets futurs) |
@@ -274,9 +272,10 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   sécurité du NAS sans AD, puis retirer les 4 lignes `zenobia.local` / `fogel.diskstation.me` de `config.gateway.json`.
 - **Domaines centralisés chez Porkbun** (fait ; signalé le 2026-12-29) : `zenobia.ca` transféré de whc.ca, serveurs de noms
   `*.ns.porkbun.com` vérifiés ; `zetegenia.ca` y était déjà. A de `zenobia.ca` = 149.56.225.6 : ancien hébergement whc, rien d’hébergé (confirmé le 2026-12-29) ; libre de changer.
-  `int.zenobia.ca` reste une zone locale de Pi-hole (non publiée). Pour porkbun-ddns ou NPM (DNS-01) sur `zenobia.ca` :
-  activer *API Access* pour ce domaine dans Porkbun (réglage par domaine), mêmes clés API que `zetegenia.ca`.
-- **Accès depuis Internet** : possible maintenant que `zenobia.ca` est chez Porkbun : `home.zenobia.ca` (DDNS, 2e domaine dans porkbun-ddns) + CNAME par service, NPM avec Access Lists ; pour UniFi et
+  `int.zenobia.ca` reste une zone locale de Pi-hole (non publiée). *Opt In All Domains* activé dans Porkbun ; deux clés
+  API : « porkbun-ddns » et « NPM ». **Un seul domaine utilisé dans le homelab : `zenobia.ca`** (décision du 2026-12-31) ;
+  `zetegenia.ca` gardé dans le portefeuille, sans usage.
+- **Accès depuis Internet** : `home.zenobia.ca` (DDNS, porkbun-ddns depuis le 2026-12-31) + CNAME par service, NPM avec Access Lists ; pour UniFi et
   Portainer, préférer un VPN (WireGuard) ou un tunnel (Tailscale, Cloudflare Tunnel).
 - **Tailscale entre les deux Synology** (proposé le 2026-12-29) : réseau privé WireGuard, adresses `100.x` fixes, aucun port
   à ouvrir. But : fermer la redirection **6281** (NAS de la mère → DS920, Hyper Backup Vault, source `any` faute d’IP fixe)
@@ -287,7 +286,6 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   DS920 (mêmes versions, test), puis retrait de la redirection 6281 et de la règle pare-feu DSM. Gratuit (forfait
   personnel). Demande un accès admin au NAS de la mère (SSH). Suite possible : accès distant à Portainer/UniFi (projet
   ci-dessus) avec Tailscale sur le téléphone et un *subnet router* pour 192.168.0.0/24.
-- **Certificat générique `*.int.zenobia.ca`** dans NPM (validation DNS-01 par l’API Porkbun, possible depuis le transfert).
 - **Deuxième hôte Docker** (décision 1 révisée) : pogrom gardée ou remontée (Photon 5 neuve recommandée), même
   config que diaspola. Pistes : 2 Pi-hole synchronisés (nebula-sync) + 2 lignes `server=/int.zenobia.ca/…` dans
   l'USG ; UniFi et NPM déplacés par copie de volumes (ou IP flottante keepalived/VRRP plus tard) ; script de
@@ -298,7 +296,8 @@ web par NPM (80/443) avec Access List si besoin ; administration à distance par
   des scripts (en-têtes, MIGRATION.md §9), commande G2 (MIGRATION.md §11), doc ; Renovate suit seul. Le dossier local
   peut garder son nom (la mémoire de Claude Code est rangée selon son chemin).
 - **WoW As Code** (proposé le 2026-12-31) : serveur World of Warcraft `loktar` (192.168.0.169, machine existante, éteinte ;
-  nom local `loktar.home.zetegenia.ca` dans Pi-hole, gardé). Deux pistes : serveur Windows décrit dans Git, ou nouvel essai
+  nom local `loktar.int.zenobia.ca` dans Pi-hole depuis le 2026-12-31, ex-`loktar.home.zetegenia.ca` : changer le *realmlist*
+  des clients). Deux pistes : serveur Windows décrit dans Git, ou nouvel essai
   Docker (AzerothCore ; volumes orphelins `azerothcore-wotlk-01_*` sur diaspola = ancien essai, à examiner avant le ménage).
   Le stream NPM `8085 → 192.168.0.169:8085` (voir Streams NPM) venait sans doute de là.
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
