@@ -250,21 +250,24 @@ Images : toutes épinglées par digest depuis le 2026-12-23.
 - **MineOS** : retiré le 2026-12-21 (voir Échéances). Le réseau macvlan `minecraft_default` (parent `eth0`) ne sert plus
   qu'à lui : à supprimer avec le volume. Les réglages ESXi du groupe de ports (promiscuous, forged transmits) deviennent sans objet.
 
-## Redirections de ports (USG, état du 2026-12-27)
+## Redirections de ports (USG, état du 2026-12-31)
 
 Liste lue en lecture seule : `docker exec unifi-mongo-1 mongo --quiet unifi --eval 'db.portforward.find({},{_id:0,name:1,enabled:1,proto:1,dst_port:1,fwd:1,fwd_port:1,src:1}).forEach(function(d){print(JSON.stringify(d))})'`.
 
 | Nom | Ports (tcp+udp) | Cible | Note |
 |---|---|---|---|
-| Nginx-Proxy-Manager | 80, 443 | .65 | **à retirer** (2026-12-31 : plus aucun service web publié ; certificats en DNS-01, sans port 80) ; à rouvrir pour un futur service public |
 | Satisfactory-Ports | 7900-7960, 8900-8960 | .65 | jeu + messagerie de tous les serveurs (élargie le 2026-12-27 pour `satisfactory-1.2`, 7951/8951) |
 | Plex | 32400 | NAS .60 | gardée |
 | Synology Hyper Backup | 6281 | NAS .60 | Hyper Backup Vault : un NAS distant sauvegarde vers le DS920 (confirmé le 2026-12-28) ; source `any` (NAS distant sans IP fixe : pas de filtre possible dans l’USG ; pare-feu DSM limité au Canada (fait le 2026-12-28) ; à terme Tailscale, voir Projets futurs) |
 
 Retirées le 2026-12-27 : 22, 873, 5000, 5001, 5005, 5006 vers le NAS (SSH, DSM et WebDAV exposés à Internet),
 Synology-Web (9080 → 80 du NAS, HTTP), Subnautica (11000/udp, jeu retiré), Tarkov (6969 → .171).
-**Règle** : jamais d’interface d’administration (DSM, Portainer, UniFi, Pi-hole, NPM 81) ni de SSH redirigée ; services
-web par NPM (80/443) avec Access List si besoin ; administration à distance par VPN (voir Projets futurs).
+Retirée le 2026-12-31 : Nginx-Proxy-Manager (80, 443 → .65) : plus aucun service web publié (tous les hôtes NPM en
+« Deny Internet », `home.zetegenia.ca` abandonné) ; certificats en DNS-01, sans port 80. Enregistrements `home` et
+`*.home` de `zetegenia.ca` supprimés chez Porkbun le même jour.
+**Règle** : aucune redirection sans service publié derrière ; jamais d’interface d’administration (DSM, Portainer, UniFi,
+Pi-hole, NPM 81) ni de SSH redirigée ; service web public : rouvrir 80/443 vers NPM, nom sous `home.zenobia.ca`, Access
+List si besoin ; administration à distance par VPN (voir Projets futurs).
 
 ## Projets futurs (hors migration, à discuter un autre jour)
 
