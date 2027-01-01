@@ -303,6 +303,32 @@ List si besoin ; administration à distance par VPN (voir Projets futurs).
   des clients). Deux pistes : serveur Windows décrit dans Git, ou nouvel essai
   Docker (AzerothCore ; volumes orphelins `azerothcore-wotlk-01_*` sur diaspola = ancien essai, à examiner avant le ménage).
   Le stream NPM `8085 → 192.168.0.169:8085` (voir Streams NPM) venait sans doute de là.
+- **Stack multimédia** (demandée le 2026-12-31) : Sonarr (séries), Radarr (films), Jellyfin (lecture), Jellyseerr (demandes
+  de films et séries par les utilisateurs ; fusionné avec Overseerr sous le nom Seerr, à vérifier au moment de le faire).
+  À prévoir : Prowlarr (indexeurs, partagés par Sonarr et Radarr) ; qBittorrent existe déjà (derrière Gluetun, monte déjà
+  `DS920-Media:/media` et `DS920-Sources:/sources`).
+  **Téléchargements dans le partage `Media`** (décision du 2027-01-01) : sur Synology, chaque dossier partagé est un
+  sous-volume, donc pas de lien physique de `Sources` vers `Media` (copie, place doublée, NAS à 91 %). Structure prévue :
+  `Media/Torrents/{films,series}` (catégories qBittorrent de Radarr/Sonarr) à côté des bibliothèques existantes
+  (`Media/Vidéos/…` et `Media/Souvenirs/…` pour Plex, inchangées ; dossiers de destination de Sonarr/Radarr sous `Vidéos`,
+  noms à choisir). `Torrents` hors Hyper Backup (sélection par dossier dans `Media`). `Sources` garde le reste (~20 %, hors
+  films et séries). Anciens téléchargements : ne pas déplacer à la main (torrents en partage), seulement par *Définir
+  l'emplacement* dans qBittorrent ; les nouveaux vont dans `Media/Torrents`. **Préalables** : qBittorrent, Sonarr et Radarr
+  montent **le même volume** `DS920-Media` au **même chemin** (un lien physique ne traverse pas deux points de montage) ;
+  **tester les liens physiques sur le montage CIFS** avant la stack (créer un fichier, `ln`, vérifier le nombre de liens
+  sur le NAS) ; en cas d'échec, montage NFS. **Jellyfin en essai à côté de Plex**
+  (décision du 2026-12-31 : Plex reste en place, Jellyfin lit la même bibliothèque `DS920-Media`, remplacement éventuel
+  décidé après l'essai) ; hôtes NPM `.int` + « Deny Internet » ; accès externe éventuel par `home.zenobia.ca` ou Tailscale.
+- **Stack Home Assistant** (demandée le 2026-12-31) : image `ghcr.io/home-assistant/home-assistant` (installation
+  *Container* : pas d'add-ons, HACS installable à la main), `network_mode: host` (découverte des appareils), volume
+  `homeassistant_config`, hôte NPM `.int` avec Websockets (`trusted_proxies` à régler). Intégrations voulues (à vérifier
+  au moment de le faire) :
+  - **Google Home** : intégration Google Assistant manuelle (projet Google Cloud) **ou** Nabu Casa (payant) ; la version
+    manuelle exige que Google joigne HA en HTTPS depuis Internet : rouvrir 443 vers NPM pour un nom `home.zenobia.ca`
+    (règle des redirections), ou Nabu Casa sans port ouvert ;
+  - **Sinopé** : intégration communautaire Neviweb (HACS) par le nuage Sinopé, ou en local (Zigbee, clé USB à passer à la VM) ;
+  - **Hilo** (Hydro-Québec) : intégration communautaire (HACS) ;
+  - **Hyundai** : intégration communautaire Kia/Hyundai (Bluelink, région Canada) par HACS.
 - **Minecraft** : si besoin, `itzg/minecraft-server` (un conteneur par monde) plutôt que MineOS.
 - **Audiobookshelf** : retiré le 2026-12-29 (peu utilisé, hors service depuis le 2026-12-24, cause non diagnostiquée). Pour le
   remonter : `Tools/_archive/audiobookshelf/docker-compose.yml` (image `:edge` du 2026-12-19, bibliothèque sur `DS920-Media`),
