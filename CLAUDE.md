@@ -315,8 +315,17 @@ List si besoin ; administration à distance par VPN (voir Projets futurs).
   films et séries). Anciens téléchargements : ne pas déplacer à la main (torrents en partage), seulement par *Définir
   l'emplacement* dans qBittorrent ; les nouveaux vont dans `Media/Torrents`. **Préalables** : qBittorrent, Sonarr et Radarr
   montent **le même volume** `DS920-Media` au **même chemin** (un lien physique ne traverse pas deux points de montage) ;
-  **tester les liens physiques sur le montage CIFS** avant la stack (créer un fichier, `ln`, vérifier le nombre de liens
-  sur le NAS) ; en cas d'échec, montage NFS. **Jellyfin en essai à côté de Plex**
+  **liens physiques sur le montage CIFS : testés et fonctionnels le 2027-01-01** (SMB 3.0, `serverino` ; conteneur
+  `alpine` sur `DS920-Media` : `ln` réussi, même numéro de fichier, 2 liens ; NFS inutile). **Corbeille du partage `Media`
+  activée** : une suppression par SMB déplace le fichier dans `Media/#recycle/` (le lien reste, la place n'est pas libérée ;
+  constaté pendant le test, fichiers de test supprimés ensuite). Avant la stack : garder la corbeille mais la vider
+  automatiquement (tâche planifiée DSM « Vider la corbeille », par ex. fichiers de plus de 30 jours ; emplacement à
+  vérifier dans DSM), sinon torrents retirés et fichiers remplacés par Sonarr/Radarr s'y accumulent.
+  **Partage limité, automatique** (décision du 2027-01-01 : pas de partage indéfini) : qBittorrent *Options → BitTorrent
+  → Limites de partage*, par ex. ratio 1 **ou** 7 jours, action « Supprimer le torrent et ses fichiers » ; Radarr/Sonarr
+  *Completed Download Handling → Remove* (limites réglables aussi par indexeur). Grâce au lien physique, seul le nom sous
+  `Torrents/` disparaît (le film reste dans `Vidéos`) et la copie en corbeille ne coûte pas de place tant que le fichier
+  de la bibliothèque existe. **Jellyfin en essai à côté de Plex**
   (décision du 2026-12-31 : Plex reste en place, Jellyfin lit la même bibliothèque `DS920-Media`, remplacement éventuel
   décidé après l'essai) ; hôtes NPM `.int` + « Deny Internet » ; accès externe éventuel par `home.zenobia.ca` ou Tailscale.
 - **Stack Home Assistant** (demandée le 2026-12-31) : image `ghcr.io/home-assistant/home-assistant` (installation
